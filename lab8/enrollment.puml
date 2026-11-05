@@ -1,0 +1,12 @@
+@startuml
+title Enrollment
+skinparam shadowing false
+
+[*] --> Enrolled : plan confirmed / create enrollment
+Enrolled --> InProgress : course starts / begin study
+InProgress --> Passed : assign mark [passing] / save mark
+InProgress --> Failed : assign mark [not passing] / save mark
+Failed --> Passed : revise mark [passing] / update mark
+Passed --> Failed : revise mark [not passing] / update mark
+
+@enduml
