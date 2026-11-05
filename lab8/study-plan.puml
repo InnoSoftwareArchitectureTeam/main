@@ -1,0 +1,11 @@
+@startuml
+title StudyPlan
+skinparam shadowing false
+
+[*] --> Draft
+Draft --> Checking : confirm [owner] / validate plan
+Checking --> Confirmed : [valid] / save plan and create enrollments
+Checking --> Invalid : [invalid] / show errors
+Invalid --> Draft : edit [owner] / update plan
+
+@enduml

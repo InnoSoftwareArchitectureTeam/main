@@ -1,0 +1,12 @@
+@startuml
+title AcademicReport
+skinparam shadowing false
+
+[*] --> Requested : request [office role] / set report scope
+Requested --> Generating : start / collect academic data
+Generating --> Ready : [success] / store results
+Generating --> Failed : [error] / show error
+Failed --> Generating : retry / collect academic data
+Ready --> Ready : export [supported format] / return file
+
+@enduml
