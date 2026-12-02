@@ -1,27 +1,31 @@
-# High-Level Requirements Questions
+# Lab 2 — Requirements Questions
 
-## 1. Main Business Goals
+InPlan helps students build study plans and helps staff manage academic records. These questions are for students, lecturers, and the academic office; answers have not been recorded yet.
 
-1. **What is the main problem that the system should solve?**
-2. **What are the main goals of automating**
-3. **How will the university measure whether the system has been successfully implemented?**
+## Business goals
 
-## 2. Boundaries and Constraints
+1. **Q1.** What problems in the current study-planning process should InPlan solve?
+2. **Q2.** Which planning and reporting tasks should be automated first?
+3. **Q3.** How will the university measure success?
 
-1. **Are there any limits on the number of any parameters?**
-2. **What rules determine whether a student is eligible to obtain a particular specialisation?**
-3. **Are students allowed to modify their study plan after courses have started? If yes, under what conditions?**
-4. **Are there any restrictions related to course availability, prerequisites, schedule conflicts, or the student's credit budget?**
+## Boundaries and constraints
 
-## 3. Functionality
+4. **Q4.** What limits apply to courses, academic credits, and each student's budget?
+5. **Q5.** What must a student complete to obtain a specialization?
+6. **Q6.** Can students change a confirmed plan or a plan for a course that has started?
+7. **Q7.** How should course availability, prerequisites, and timetable conflicts affect selection?
 
-1. **What actions should students be able to perform when creating and managing their individual study plans?**
-2. **Should the system automatically check whether the selected courses satisfy the requirements of the chosen specialisation?**
-3. **What actions should lecturers be able to perform besides assigning grades?**
-4. **What reports and statistics should the academic office be able to generate, and what information should they contain?**
+## Functionality
 
-## 4. Quality Attributes of the System
+8. **Q8.** What must students be able to do with their plans and budgets?
+9. **Q9.** Which specialization checks should be automatic, and how should problems be shown?
+10. **Q10.** Besides assigning marks, what actions do lecturers need?
+11. **Q11.** Which reports does the academic office need, and what should each contain?
 
-1. **How many students, lecturers, and academic office employees are expected to use the system simultaneously?**
-2. **What security and access-control requirements should apply to students, lecturers, and academic office staff?**
-3. **What level of system availability and response time is expected, especially during course selection periods?**
+## Quality attributes
+
+12. **Q12.** How many users and records should InPlan support, including peak course-selection periods?
+13. **Q13.** Which data and actions may each role access?
+14. **Q14.** What response times, availability, and recovery times are acceptable?
+
+The proposed answers are captured as requirements in [Lab 3](../lab3/task3.md). Unconfirmed rules remain assumptions, not stakeholder approvals.

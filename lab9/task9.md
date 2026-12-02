@@ -1,22 +1,16 @@
-# Lab 9 — Architecture Map and ADRs
+# Lab 9 — Architecture and Decisions
 
-InPlan helps students manage individual study plans. Lecturers assign marks, and academic office employees manage model programmes and academic reports.
+![InPlan architecture](architecture-map.svg)
 
-## Architecture map
+A browser calls one backend over HTTPS/JSON. The backend checks permissions and runs three internal modules: identity, study planning, and academic records/reporting. It stores data in one PostgreSQL database; the browser has no direct database access.
 
-![InPlan architecture map with legend](architecture-map.svg)
+This proposed architecture supports the [Lab 3 requirements](../lab3/task3.md) and [Lab 6 classes](../lab6/task6.md). Internal modules share one deployment. No external integration is required by the current baseline.
 
-[Editable draw.io diagram](architecture-map.drawio) · [Full-size SVG](architecture-map.svg)
-
-The browser calls one backend application. Its internal modules handle identity and access, course selection and plan validation, and academic administration and reporting. All modules use one relational database. Authentication and permission checks run on the backend for every protected operation; the browser never accesses the database directly.
-
-This is a proposed architecture, based on the [Lab 3 requirements](../lab3/task3.md) and [Lab 6 design](../lab6/task6.md), not an implemented system. The source revision is [`cb74f12`](https://github.com/InnoSoftwareArchitectureTeam/main/tree/cb74f12daf43cdd14d26269015284006c9b0428f). No external integrations are required by this baseline.
-
-## Architecture decisions
-
-| ADR | Requirement drivers |
+| Decision | Main reason |
 | --- | --- |
-| [001 — Modular monolith](adr/001-modular-monolith.md) | Browser access, role-based security, separation of responsibilities, and changeable academic rules (NFR-01–NFR-06, NFR-15–NFR-17). |
-| [002 — One PostgreSQL database](adr/002-postgresql.md) | Budget limits, consistent updates, persistent academic records, and reporting (FR-13, FR-20–FR-21, NFR-07–NFR-10). |
+| [ADR-001: Modular monolith](adr/001-modular-monolith.md) | Simple deployment with separate responsibilities and changeable academic rules. |
+| [ADR-002: PostgreSQL](adr/002-postgresql.md) | Atomic budget/plan updates, retained records, and relational reports. |
 
-These ADRs use a standard structure: Status, Context, Decision, and Consequences.
+Both ADRs include context, decision, alternatives, consequences, and source links.
+
+[Editable draw.io map](architecture-map.drawio) · [SVG](architecture-map.svg)

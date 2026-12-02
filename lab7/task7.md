@@ -1,22 +1,16 @@
-# Lab 7 — UML Sequence Diagram
+# Lab 7 — Sequence Diagram
 
-A student views progress toward a specialization. This simple example assumes the student is authenticated and has one passed course accepted by the specialization.
+![Viewing specialization progress](sequence-diagram.svg)
 
-![InPlan sequence diagram](sequence-diagram.svg)
+An authenticated student views specialization progress. This example has one passed course accepted by the specialization; other histories and error paths are outside the scenario.
 
-The system checks that the course is eligible, obtains its earned credits, finds missing core courses, and returns an AcademicProgress object. The UI then reads the remaining credits, completion percentage, and completion status.
+The sequence uses **six classes and nine method calls** from [Lab 6](../lab6/class-diagram.puml). Returns and object creation are not counted as calls.
 
-The result uses the enrollment's credit snapshot, the specialization's required credits, and the missing core courses. Completion requires both enough credits and all core courses. Other histories and error paths are outside this example.
+1. Student requests a progress calculation.
+2. ProgressService checks course eligibility and earned credits; Enrollment checks the Mark.
+3. The service finds missing core courses and creates AcademicProgress.
+4. The interface displays remaining credits, percentage, and completion status.
 
-## Assignment checklist
+Use the enrollment's credit snapshot. Completion requires both enough credits and all core courses (`isComplete(true)`). This is a proposed interaction, not a trace from running software.
 
-| Requirement | Result |
-| --- | --- |
-| At least 4 components | 6 existing classes, plus the user actor. |
-| At least 8 method calls | 9 numbered calls; returns and object creation are excluded. |
-| Logical sequence | Request progress, check the course and mark, calculate the result, display progress. |
-| Existing classes and methods | All names and method signatures come from the [Lab 6 class diagram](../lab6/class-diagram.puml). |
-
-The create message initializes AcademicProgress; it does not add a method to the class diagram. The sequence describes the proposed design, not an implemented application trace.
-
-Files: [PlantUML source](sequence-diagram.puml), [SVG](sequence-diagram.svg), [PNG](sequence-diagram.png).
+[PlantUML](sequence-diagram.puml) · [SVG](sequence-diagram.svg) · [PNG](sequence-diagram.png)
