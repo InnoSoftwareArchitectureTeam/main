@@ -2,11 +2,10 @@
 !pragma layout smetana
 title StudyPlan
 skinparam shadowing false
-
-[*] --> Draft : create / start empty plan
-Draft --> Checking : confirm [owner] / validate plan
-Checking --> Confirmed : [valid] / save plan and create enrollments
-Checking --> Invalid : [invalid] / show errors
-Invalid --> Draft : edit [owner] / update plan
-
+[*] --> Draft : create / empty plan
+Draft --> Checking : validate / check rules
+Checking --> Draft : [invalid] / show errors
+Checking --> Ready : [valid] / show totals
+Ready --> Draft : edit or failed confirm / reopen
+Ready --> Confirmed : confirm [valid] / save records
 @enduml
