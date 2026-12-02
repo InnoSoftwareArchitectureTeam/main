@@ -1,168 +1,89 @@
 @startuml
 !pragma layout smetana
-title InPlan — Class Diagram
+title InPlan — 10 Classes
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
-skinparam defaultFontSize 13
-skinparam nodesep 45
-skinparam ranksep 65
+skinparam defaultFontSize 14
+skinparam nodesep 35
+skinparam ranksep 45
 hide circle
 
-package "Identity and roles" {
-  abstract class User {
-    -id : UUID
-    -email : String
-    -passwordHash : String
-    +authenticate(in password : String) : Boolean
-  }
-  class Student {
-    -studentNumber : String
-    +browseCourses(in field : String, in credits : Integer, in spec : Specialization) : List<Course>
-    +createStudyPlan(in name : String) : StudyPlan
-    +viewMarks(in semester : String) : List<Mark>
-    +viewProgress(in spec : Specialization) : AcademicProgress
-  }
-  class Lecturer {
-    -employeeNumber : String
-    +assignMark(in enrollment : Enrollment, in value : Decimal) : Mark
-    +reviseMark(in mark : Mark, in value : Decimal) : void
-  }
-  class AcademicOfficeEmployee {
-    -employeeNumber : String
-    +createProgramme(in name : String, in spec : Specialization) : ModelStudyProgramme
-    +requestReport(in field : String) : AcademicReport
-    +requestReport(in spec : Specialization) : AcademicReport
-  }
+abstract class User {
+  -id : UUID
+  +login(in password : String) : Boolean
 }
-
-package "Courses and programmes" {
-  class Course {
-    -code : String
-    -title : String
-    -field : String
-    -academicCredits : Integer
-    -cost : Decimal
-    -available : Boolean
-    +prerequisitesMet(in student : Student) : Boolean
-  }
-  class Specialization {
-    -name : String
-    -field : String
-    -requiredCredits : Integer
-    -coreCourses : Set<Course>
-    +accepts(in course : Course) : Boolean
-    +missingCoreCourses(in completed : Set<Course>) : Set<Course>
-  }
-  class ModelStudyProgramme {
-    -name : String
-    +addCourse(in course : Course) : void
-    +removeCourse(in course : Course) : void
-    +compareWith(in plan : StudyPlan) : Set<Course>
-  }
+class Student {
+  -budget : Decimal
+  +choose(in course : Course, in plan : StudyPlan) : void
+  +getBudget() : Decimal
 }
-
-package "Study planning" {
-  class StudyPlan {
-    -id : UUID
-    -status : String
-    +selectSpecialization(in spec : Specialization) : void
-    +addCourse(in course : Course, in semester : String) : PlanItem
-    +removeCourse(in item : PlanItem) : void
-    +allocateBudget(in item : PlanItem, in amount : Decimal) : Boolean
-    +totalCredits() : Integer
-    +totalCost() : Decimal
-    +validate(out result : ValidationResult) : Boolean
-    +confirm(in actor : Student, out result : ValidationResult) : Boolean
-  }
-  class PlanItem {
-    -semester : String
-    -allocatedAmount : Decimal
-    ~setAllocation(in amount : Decimal) : void
-  }
-  class CreditBudget {
-    -limit : Decimal
-    -allocated : Decimal
-    +available() : Decimal
-    ~changeAllocation(in delta : Decimal) : Boolean
-  }
-  class ValidationResult {
-    -errors : List<String>
-    -warnings : List<String>
-    +addError(in message : String) : void
-    +addWarning(in message : String) : void
-  }
+class Lecturer {
+  -employeeId : String
+  +grade(in record : Enrollment, in mark : Decimal) : void
 }
-
-package "Academic records" {
-  class Enrollment {
-    -semester : String
-    -academicCreditsAtEnrollment : Integer
-    -costAtEnrollment : Decimal
-    +earnedCredits(in passThreshold : Decimal) : Integer
-  }
-  class Mark {
-    -value : Decimal
-    -updatedAt : DateTime
-    +isPassing(in passThreshold : Decimal) : Boolean
-  }
-  class ProgressService {
-    -passThreshold : Decimal
-    +calculate(in student : Student, in spec : Specialization) : AcademicProgress
-  }
-  class AcademicProgress {
-    -earnedCredits : Integer
-    -requiredCredits : Integer
-    -missingCoreCourses : Set<Course>
-    +remainingCredits() : Integer
-    +completionPercentage() : Decimal
-    +isComplete(in requireAllCoreCourses : Boolean) : Boolean
-  }
-  class AcademicReport {
-    -scope : String
-    -generatedAt : DateTime
-    -studentCount : Integer
-    -averageMark : Decimal [0..1]
-    -passRate : Decimal [0..1]
-    +export(in format : String) : ByteArray
-  }
+class Office {
+  -employeeId : String
+  +report(in scope : String) : Report
+}
+class StudyPlan {
+  -status : String
+  -semester : String
+  -allocations : Map<Course, Decimal>
+  +add(in course : Course) : void
+  +remove(in course : Course) : void
+  +allocate(in course : Course, in amount : Decimal) : Boolean
+  +validate(in student : Student, out errors : List<String>) : Boolean
+  +confirm(in student : Student) : Boolean
+}
+class Course {
+  -title : String
+  -field : String
+  -cost : Decimal
+  -credits : Integer
+  +isAvailable(in semester : String) : Boolean
+  +getCost() : Decimal
+  +getCredits() : Integer
+}
+class Specialization {
+  -requiredCredits : Integer
+  -coreCourses : Set<Course>
+  +check(in courses : Set<Course>, in credits : Integer) : Boolean
+}
+class Programme {
+  -name : String
+  -specialization : String
+  +setCourses(in courses : Set<Course>) : void
+}
+class Enrollment {
+  -semester : String
+  -credits : Integer
+  -cost : Decimal
+  -mark : Decimal [0..1]
+  -specialization : String
+  +passed(in threshold : Decimal) : Boolean
+}
+class Report {
+  -status : String
+  -scope : String
+  +generate(in scope : String) : void
+  +export(in format : String) : File
 }
 
 User <|-- Student
 User <|-- Lecturer
-User <|-- AcademicOfficeEmployee
-Student "1" -- "0..*" StudyPlan : owns
-Student "1" *-- "1" CreditBudget : owns
+User <|-- Office
+Student "1" *-- "0..1" StudyPlan : active plan
+StudyPlan "0..*" -- "0..*" Course : selects
+StudyPlan "0..*" --> "0..1" Specialization : targets
+Programme "0..*" o-- "0..*" Course : groups
 Student "1" -- "0..*" Enrollment : history
-Lecturer "0..*" -- "0..*" Course : teaches
-Lecturer "1" -- "0..*" Mark : last author
-Course "0..* dependents" --> "0..* prerequisites" Course : requires
-Specialization "0..*" -- "0..*" Course : eligible
-ModelStudyProgramme "0..*" --> "1" Specialization : targets
-ModelStudyProgramme "0..*" o-- "0..*" Course : includes
-StudyPlan "0..*" --> "0..1" Specialization : selects
-StudyPlan "1" *-- "0..*" PlanItem : contains
-PlanItem "0..*" --> "1" Course : selects
-PlanItem "0..1" -- "0..1" Enrollment : confirmed as
 Enrollment "0..*" --> "1" Course : records
-Enrollment "1" *-- "0..1" Mark : result
-StudyPlan ..> CreditBudget : updates atomically
-StudyPlan ..> ValidationResult : creates
-Student ..> Course : browses
-Student ..> ProgressService : calls
-ProgressService ..> Enrollment : reads
-ProgressService ..> AcademicProgress : creates
-AcademicOfficeEmployee ..> ModelStudyProgramme : manages
-AcademicOfficeEmployee ..> Enrollment : reports on
-AcademicOfficeEmployee ..> AcademicReport : creates
+Office ..> Report : creates
 
 legend bottom
-  + public; - private; ~ internal to the package
-  Hollow triangle: inheritance; solid line: association
-  Filled diamond: composition; hollow diamond: shared aggregation
-  Dashed arrow: dependency
-  Multiplicities: 1 = one; 0..1 = optional; 0..* = many; 1..* = one or more
-  in = input; out = result created for the caller
-  Rules and assumptions: task6.md
+  + public; - private; in input; out output
+  Triangle: inheritance; line: association
+  Filled diamond: composition; hollow diamond: aggregation
+  Dashed arrow: dependency; numbers: multiplicities
 endlegend
 @enduml

@@ -1,29 +1,23 @@
-# Lab 8 — State Diagrams
+# Lab 8 — States
 
-Three classes from [Lab 6](../lab6/class-diagram.puml), each with **four main states**. Labels use `event [condition] / action`; the initial dot is not a state.
+Three classes from [Lab 6](../lab6/class-diagram.puml), each with **four states**. Labels are `event [condition] / action`. The initial dot is not counted.
 
 ## StudyPlan
 
-![StudyPlan lifecycle](study-plan.svg)
+![StudyPlan](study-plan.svg)
 
-The owner confirms a draft. Validation either confirms it with its enrollments or returns errors for correction. Checking and Invalid are draft substates; only Draft and Confirmed need stored statuses. Confirmation is atomic, repeated confirmation creates no duplicates, and confirmed plans are read-only.
-
-[Source](study-plan.puml)
+Only the owner edits/confirms. Confirmation rechecks validity and saves enrollments atomically; repeating it creates no duplicates. Confirmed plans are read-only.
 
 ## Enrollment
 
-![Enrollment lifecycle](enrollment.svg)
+![Enrollment](enrollment.svg)
 
-An enrollment starts with plan confirmation. After the course begins, an authorized lecturer assigns or revises a mark. Passing means `mark >= passThreshold`; a correction may change the result. Progress is recalculated from the current mark, so repeating an update does not add credits again.
+Only assigned lecturers enter valid marks. Passing means meeting the university threshold. Corrections change the current result, not the number of earned courses.
 
-[Source](enrollment.puml)
+## Report
 
-## AcademicReport
+![Report](academic-report.svg)
 
-![AcademicReport lifecycle](academic-report.svg)
+Only the academic office requests reports. Errors allow retry; ready reports allow repeated export.
 
-An office employee requests a report. Generation succeeds or fails; failure permits retry, and a ready report permits repeated export. Requested and Generating describe preparation before the result exists.
-
-[Source](academic-report.puml)
-
-These are proposed lifecycles, not implemented workflows. Invalid permissions or mark values leave the object unchanged. Objects remain available in their last state, so no destruction state is shown.
+Sources: [plan](study-plan.puml), [enrollment](enrollment.puml), [report](academic-report.puml).
