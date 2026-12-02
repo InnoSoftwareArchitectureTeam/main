@@ -1,8 +1,9 @@
 @startuml
+!pragma layout smetana
 title StudyPlan
 skinparam shadowing false
 
-[*] --> Draft
+[*] --> Draft : create / start empty plan
 Draft --> Checking : confirm [owner] / validate plan
 Checking --> Confirmed : [valid] / save plan and create enrollments
 Checking --> Invalid : [invalid] / show errors
