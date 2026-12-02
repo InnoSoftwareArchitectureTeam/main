@@ -2,13 +2,10 @@
 !pragma layout smetana
 title Enrollment
 skinparam shadowing false
-caption Every mark change requires an authorized lecturer and a valid mark.
-
-[*] --> Enrolled : plan confirmed / create enrollment
-Enrolled --> InProgress : course starts / begin study
-InProgress --> Passed : assign mark [passing] / save mark
-InProgress --> Failed : assign mark [not passing] / save mark
-Failed --> Passed : revise mark [passing] / update mark
-Passed --> Failed : revise mark [not passing] / update mark
-
+[*] --> Enrolled : confirm / create record
+Enrolled --> Studying : course starts / begin study
+Studying --> Passed : grade [pass] / save mark
+Studying --> Failed : grade [fail] / save mark
+Failed --> Passed : correct [pass] / save mark
+Passed --> Failed : correct [fail] / save mark
 @enduml

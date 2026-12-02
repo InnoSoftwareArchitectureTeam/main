@@ -1,16 +1,10 @@
-# Lab 9 — Architecture and Decisions
+# Lab 9 — Architecture
 
-![InPlan architecture](architecture-map.svg)
+![Architecture](architecture-map.svg)
 
-A browser calls one backend over HTTPS/JSON. The backend checks permissions and runs three internal modules: identity, study planning, and academic records/reporting. It stores data in one PostgreSQL database; the browser has no direct database access.
+The browser sends HTTPS requests to one backend. The backend checks access and uses PostgreSQL. Identity, planning, and reporting are internal modules, not separate services.
 
-This proposed architecture supports the [Lab 3 requirements](../lab3/task3.md) and [Lab 6 classes](../lab6/task6.md). Internal modules share one deployment. No external integration is required by the current baseline.
+- [ADR-001](adr/001-modular-monolith.md): one modular backend keeps deployment simple.
+- [ADR-002](adr/002-postgresql.md): one database keeps related updates atomic.
 
-| Decision | Main reason |
-| --- | --- |
-| [ADR-001: Modular monolith](adr/001-modular-monolith.md) | Simple deployment with separate responsibilities and changeable academic rules. |
-| [ADR-002: PostgreSQL](adr/002-postgresql.md) | Atomic budget/plan updates, retained records, and relational reports. |
-
-Both ADRs include context, decision, alternatives, consequences, and source links.
-
-[Editable draw.io map](architecture-map.drawio) · [SVG](architecture-map.svg)
+[Editable draw.io map](architecture-map.drawio) · [Requirements](../lab3/task3.md)

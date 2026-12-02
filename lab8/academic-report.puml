@@ -1,13 +1,11 @@
 @startuml
 !pragma layout smetana
-title AcademicReport
+title Report
 skinparam shadowing false
-
-[*] --> Requested : requestReport [office role] / set report scope
-Requested --> Generating : start / collect academic data
-Generating --> Ready : [success] / store results
+[*] --> Requested : request / set scope
+Requested --> Generating : generate / read data
+Generating --> Ready : [success] / save result
 Generating --> Failed : [error] / show error
-Failed --> Generating : retry / collect academic data
-Ready --> Ready : export [supported format] / return file
-
+Failed --> Generating : retry / read data
+Ready --> Ready : export / return file
 @enduml
