@@ -1,16 +1,9 @@
-# Lab 7 — Sequence Diagram
+# Lab 7 — Sequence
 
-![Viewing specialization progress](sequence-diagram.svg)
+![Draft validation](sequence-diagram.svg)
 
-An authenticated student views specialization progress. This example has one passed course accepted by the specialization; other histories and error paths are outside the scenario.
+**4 class instances and 8 method calls** from [Lab 6](../lab6/class-diagram.puml); the UI actor and returns are not counted.
 
-The sequence uses **six classes and nine method calls** from [Lab 6](../lab6/class-diagram.puml). Returns and object creation are not counted as calls.
+An authenticated owner adds one available course to an empty draft with a selected specialization. This example course satisfies its core/credit requirements. The new allocation is zero, so validation reports missing funding. The draft stays editable; no enrollment is created. Funding and confirmation are later actions.
 
-1. Student requests a progress calculation.
-2. ProgressService checks course eligibility and earned credits; Enrollment checks the Mark.
-3. The service finds missing core courses and creates AcademicProgress.
-4. The interface displays remaining credits, percentage, and completion status.
-
-Use the enrollment's credit snapshot. Completion requires both enough credits and all core courses (`isComplete(true)`). This is a proposed interaction, not a trace from running software.
-
-[PlantUML](sequence-diagram.puml) · [SVG](sequence-diagram.svg) · [PNG](sequence-diagram.png)
+[Source](sequence-diagram.puml)

@@ -1,47 +1,20 @@
-# InPlan — Software Architecture Labs
+# InPlan — Architecture Labs
 
-InPlan helps students create individual study plans, allocate a course budget, and track specialization progress. Lecturers assign marks; the academic office manages model programmes and academic reports.
+Students build study plans and track progress; lecturers assign marks; the academic office manages programmes and reports. This repository describes a proposed design, not an implemented application.
 
-This repository contains the design work for **Labs 2–9**. It describes a proposed system; it does not contain an application implementation or executed application tests.
+| Lab | Content |
+| --- | --- |
+| [2](lab2/task2.md) | 10 requirements questions |
+| [3](lab3/task3.md) | Prioritized requirements, constraints, and acceptance examples |
+| [4](lab4/task4.md) | 3 actors, 2 components, 10 use cases |
+| [5](lab5/task5.md) | Lifecycle, methodology, and Rockwood questionnaire |
+| [6](lab6/task6.md) | 10 classes with attributes, methods, relationships, and parameter directions |
+| [7](lab7/task7.md) | 4 class instances and 8 method calls |
+| [8](lab8/task8.md) | 3 diagrams with 4 states each |
+| [9](lab9/task9.md) | Architecture map and 2 ADRs |
 
-## Labs
+Sources sit beside diagram exports. PlantUML 1.2026.10 and Java 17 render the UML; `!pragma layout smetana` avoids a separate Graphviz installation. Lab 9 includes editable draw.io XML.
 
-| Lab | Artifact | Main coverage |
-| --- | --- | --- |
-| [2](lab2/task2.md) | Requirements questions | 14 questions across goals, constraints, functionality, and quality. |
-| [3](lab3/task3.md) | Requirements | Stable FR/NFR IDs, MoSCoW priorities, architectural constraints, and acceptance examples. |
-| [4](lab4/task4.md) | Use cases | 4 actors, 3 components, 15 use cases; association, include, extend, and generalization. |
-| [5](lab5/task5.md) | Lifecycle and methodology | Iterative development, Scrum, project-specific reasons, and the Rockwood questionnaire. |
-| [6](lab6/task6.md) | Class diagram | 16 classes, attributes/operations, visibility, five relationship types, multiplicities, and parameter directions. |
-| [7](lab7/task7.md) | Sequence diagram | Six modeled classes and nine method calls. |
-| [8](lab8/task8.md) | State diagrams | Three diagrams with four main states each, conditions, actions, and recurring transitions. |
-| [9](lab9/task9.md) | Architecture and ADRs | A map with a legend and two decisions linked to requirements. |
+For the final document, also complete the original brief, elicitation evidence, deployment view, implementation/test plan, dated schedule, and risk/maintenance plans. Labs 10–11 are not yet in this repository. A prototype is not required; submit documentation and slides by 4 December 2026.
 
-## Shared decisions
-
-- One browser interface, one modular backend, and one PostgreSQL database.
-- Academic credits and the course budget are different units.
-- Draft plans may be incomplete; confirmation checks all required rules and creates enrollments atomically.
-- Earned credits come from passed courses. Specialization completion also requires all core courses.
-- Unconfirmed rules and capacity figures remain assumptions. Acceptance examples are planned checks, not test results.
-
-## Final document handoff
-
-The existing labs supply requirements and design material. The final document still needs the original project brief, elicitation records clearly labeled as real or mock, confirmed constraints, a deployment view, an implementation/test plan, dated milestones and owners, and risk/maintenance plans. The repository currently has no Lab 10 or Lab 11 submission. These are remaining deliverables, not requirements that can be removed by shortening Labs 2–9.
-
-According to the course announcements, the final submission contains documentation and presentation slides, submitted by one team member by **4 December 2026**. A prototype is not required for the **9–10 December** defence; all members must attend, with six minutes for the presentation and four for questions. The document outline is guidance: coverage, justified decisions, and consistency matter more than matching its headings.
-
-Sources: [course](https://moodle.innopolis.university/course/view.php?id=3704), [final-document guidance](https://moodle.innopolis.university/mod/resource/view.php?id=152625), [submission instructions](https://t.me/c/4491311824/334), [defence format](https://t.me/c/4491311824/330), [prototype clarification](https://t.me/c/4491311824/340).
-
-## Diagram sources
-
-PlantUML sources are stored beside their SVG/PNG/PDF exports; Lab 9 also has an editable draw.io map. Keep exports in sync when changing a source.
-
-The diagrams were rendered with PlantUML 1.2026.10 and Java 17. Smetana is enabled in the class, use-case, and state sources, so a separate Graphviz installation is unnecessary. From the repository root:
-
-```bash
-java -Djava.awt.headless=true -jar /path/to/plantuml.jar -tsvg lab4/use-cases.puml lab6/class-diagram.puml lab7/sequence-diagram.puml lab8/*.puml
-java -Djava.awt.headless=true -jar /path/to/plantuml.jar -tpng lab4/use-cases.puml lab7/sequence-diagram.puml
-java -Djava.awt.headless=true -jar /path/to/plantuml.jar -tpdf lab6/class-diagram.puml
-cp lab4/use-cases.png lab4/image.png
-```
+[Course](https://moodle.innopolis.university/course/view.php?id=3704) · [Document guidance](https://moodle.innopolis.university/mod/resource/view.php?id=152625) · [Submission](https://t.me/c/4491311824/334) · [Prototype clarification](https://t.me/c/4491311824/340)

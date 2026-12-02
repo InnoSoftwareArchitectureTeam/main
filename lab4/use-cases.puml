@@ -4,55 +4,38 @@ title InPlan — Use Cases
 left to right direction
 skinparam shadowing false
 skinparam packageStyle rectangle
-actor User
 actor Student
 actor Lecturer
-actor "Academic office employee" as Office
-Student --|> User
-Lecturer --|> User
-Office --|> User
-rectangle "InPlan" {
-  package "Identity and access" {
-    usecase "Sign in" as Login
-  }
-  package "Study planning" {
-    usecase "Browse courses and details" as Browse
+actor "Academic office" as Office
+rectangle InPlan {
+  package Planning {
+    usecase "Browse courses" as Browse
     usecase "Filter courses" as Filter
-    usecase "Edit plan and budget" as Edit
-    usecase "Select specialization" as Select
-    usecase "View required core courses" as Core
-    usecase "Confirm plan" as Confirm
+    usecase "Manage plan" as Plan
     usecase "Validate plan" as Validate
-    usecase "Compare with model programme" as Compare
+    usecase "View progress" as Progress
     usecase "View marks" as Marks
-    usecase "View specialization progress" as Progress
   }
-  package "Academic administration" {
-    usecase "Assign or revise marks" as Grade
-    usecase "Create model programme" as Create
-    usecase "Define programme courses" as Define
-    usecase "Report by field or specialization" as Report
+  package Administration {
+    usecase "Record marks" as Grade
+    usecase "Manage programmes" as Programme
+    usecase "Generate report" as Report
+    usecase "Specialization report" as SpecReport
   }
 }
-User -- Login
 Student -- Browse
-Student -- Edit
-Student -- Select
-Student -- Core
-Student -- Confirm
-Student -- Compare
-Student -- Marks
+Student -- Plan
 Student -- Progress
+Student -- Marks
 Lecturer -- Grade
-Office -- Create
-Office -- Define
+Office -- Programme
 Office -- Report
-Confirm ..> Validate : <<include>>
-Filter ..> Browse : <<extend>>\n[student chooses filters]
+Plan ..> Validate : <<include>>
+Filter ..> Browse : <<extend>>
+SpecReport --|> Report
 legend bottom
-  Solid line: association
-  Dashed arrow: include (required) or extend (optional)
-  Hollow triangle: generalization
-  Rectangle: system boundary; packages: components
+  Line: association; triangle: generalization
+  include: required check; extend: optional filter
+  Boxes: system and its two components
 endlegend
 @enduml

@@ -1,44 +1,27 @@
 @startuml
-title InPlan — View academic progress
+title Add a course and check a draft
 hide footbox
 skinparam shadowing false
-skinparam defaultFontName SansSerif
-
-actor "Student (via UI)" as User
+actor StudentUI as UI
 participant "student : Student" as Student
-participant "service : ProgressService" as Service
+participant "plan : StudyPlan" as Plan
+participant "course : Course" as Course
 participant "spec : Specialization" as Spec
-participant "enrollment : Enrollment" as Enrollment
-participant "mark : Mark" as Mark
-
-note over Student, Mark
-  Authenticated student; one passed, eligible course.
-end note
-
-User -> Student : 1. viewProgress(spec)
-Student -> Service : 2. calculate(student, spec)
-activate Service
-Service -> Spec : 3. accepts(enrollment.course)
-Spec --> Service : true
-Service -> Enrollment : 4. earnedCredits(passThreshold)
-activate Enrollment
-Enrollment -> Mark : 5. isPassing(passThreshold)
-Mark --> Enrollment : true
-Enrollment --> Service : earnedCredits
-deactivate Enrollment
-Service -> Spec : 6. missingCoreCourses({enrollment.course})
-Spec --> Service : missingCoreCourses
-
-create participant "progress : AcademicProgress" as Progress
-Service -> Progress : <<create>>
-Service --> Student : progress
-deactivate Service
-Student --> User : progress
-
-User -> Progress : 7. remainingCredits()
-Progress --> User : remaining credits
-User -> Progress : 8. completionPercentage()
-Progress --> User : completion percentage
-User -> Progress : 9. isComplete(true)
-Progress --> User : completion status
+UI -> Student : 1. choose(course, plan)
+Student -> Plan : 2. add(course)
+Student -> Plan : 3. validate(student, errors)
+activate Plan
+Plan -> Course : 4. isAvailable(semester)
+Course --> Plan : true
+Plan -> Course : 5. getCost()
+Course --> Plan : cost
+Plan -> Course : 6. getCredits()
+Course --> Plan : credits
+Plan -> Student : 7. getBudget()
+Student --> Plan : budget limit
+Plan -> Spec : 8. check(courses, credits)
+Spec --> Plan : true
+Plan --> Student : false, [course is not funded]
+deactivate Plan
+Student --> UI : show funding error
 @enduml
