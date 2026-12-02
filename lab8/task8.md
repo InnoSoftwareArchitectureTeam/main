@@ -1,36 +1,29 @@
-# Lab 8 — UML State Diagrams
+# Lab 8 — State Diagrams
 
-Three simple state diagrams for classes from the [Lab 6 class diagram](../lab6/class-diagram.puml).
-Each diagram has four main states. Arrow labels use `event [condition] / action`.
-The initial dot is not counted as a state.
+Three classes from [Lab 6](../lab6/class-diagram.puml), each with **four main states**. Labels use `event [condition] / action`; the initial dot is not a state.
 
-## 1. StudyPlan
+## StudyPlan
 
-![StudyPlan state diagram](study-plan.svg)
+![StudyPlan lifecycle](study-plan.svg)
 
-The owner confirms a draft. A valid plan is saved with its enrollments; an invalid plan can be edited and checked again.
-Validation uses the rules from [Lab 6](../lab6/task6.md): specialization, core courses, credits, course availability, and funding. Missing prerequisites produce warnings.
-Checking and Invalid refine the draft lifecycle; the stored status remains DRAFT until confirmation. Confirmed plans stay read-only, and repeated confirmation creates no duplicate enrollments.
+The owner confirms a draft. Validation either confirms it with its enrollments or returns errors for correction. Checking and Invalid are draft substates; only Draft and Confirmed need stored statuses. Confirmation is atomic, repeated confirmation creates no duplicates, and confirmed plans are read-only.
 
-[PlantUML source](study-plan.puml)
+[Source](study-plan.puml)
 
-## 2. Enrollment
+## Enrollment
 
-![Enrollment state diagram](enrollment.svg)
+![Enrollment lifecycle](enrollment.svg)
 
-A confirmed plan creates an enrollment. Study begins when the course starts, then the lecturer assigns a passing or failing mark.
-A corrected mark can move the enrollment between Passed and Failed. Every mark assignment or revision requires an authorized lecturer and a valid mark value; otherwise nothing changes.
-Passing means `mark >= passThreshold`. Earned credits are calculated from the current mark, rather than added again on each transition.
+An enrollment starts with plan confirmation. After the course begins, an authorized lecturer assigns or revises a mark. Passing means `mark >= passThreshold`; a correction may change the result. Progress is recalculated from the current mark, so repeating an update does not add credits again.
 
-[PlantUML source](enrollment.puml)
+[Source](enrollment.puml)
 
-## 3. AcademicReport
+## AcademicReport
 
-![AcademicReport state diagram](academic-report.svg)
+![AcademicReport lifecycle](academic-report.svg)
 
-An academic office employee requests a report by field or specialization. Generation produces a ready report or an error.
-Failed generation can be retried; a ready report can be exported repeatedly.
+An office employee requests a report. Generation succeeds or fails; failure permits retry, and a ready report permits repeated export. Requested and Generating describe preparation before the result exists.
 
-[PlantUML source](academic-report.puml)
+[Source](academic-report.puml)
 
-These are proposed behavioral refinements, not implemented workflows. For this lab, Enrollment distinguishes registration from the start of study; AcademicReport includes its preparation lifecycle before results are available. No new persisted status fields are required by these diagrams. Objects remain available in their last state, so no destruction/final state is shown.
+These are proposed lifecycles, not implemented workflows. Invalid permissions or mark values leave the object unchanged. Objects remain available in their last state, so no destruction state is shown.

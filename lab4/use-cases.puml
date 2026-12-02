@@ -1,0 +1,58 @@
+@startuml
+!pragma layout smetana
+title InPlan — Use Cases
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+actor User
+actor Student
+actor Lecturer
+actor "Academic office employee" as Office
+Student --|> User
+Lecturer --|> User
+Office --|> User
+rectangle "InPlan" {
+  package "Identity and access" {
+    usecase "Sign in" as Login
+  }
+  package "Study planning" {
+    usecase "Browse courses and details" as Browse
+    usecase "Filter courses" as Filter
+    usecase "Edit plan and budget" as Edit
+    usecase "Select specialization" as Select
+    usecase "View required core courses" as Core
+    usecase "Confirm plan" as Confirm
+    usecase "Validate plan" as Validate
+    usecase "Compare with model programme" as Compare
+    usecase "View marks" as Marks
+    usecase "View specialization progress" as Progress
+  }
+  package "Academic administration" {
+    usecase "Assign or revise marks" as Grade
+    usecase "Create model programme" as Create
+    usecase "Define programme courses" as Define
+    usecase "Report by field or specialization" as Report
+  }
+}
+User -- Login
+Student -- Browse
+Student -- Edit
+Student -- Select
+Student -- Core
+Student -- Confirm
+Student -- Compare
+Student -- Marks
+Student -- Progress
+Lecturer -- Grade
+Office -- Create
+Office -- Define
+Office -- Report
+Confirm ..> Validate : <<include>>
+Filter ..> Browse : <<extend>>\n[student chooses filters]
+legend bottom
+  Solid line: association
+  Dashed arrow: include (required) or extend (optional)
+  Hollow triangle: generalization
+  Rectangle: system boundary; packages: components
+endlegend
+@enduml
