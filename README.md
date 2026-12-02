@@ -12,9 +12,10 @@ Students build study plans and track progress; lecturers assign marks; the acade
 | [7](lab7/task7.md) | 4 class instances and 8 method calls |
 | [8](lab8/task8.md) | 3 diagrams with 4 states each |
 | [9](lab9/task9.md) | Architecture map and 2 ADRs |
+| [10](lab10/task10.md) | Implementation steps, tools, and test acceptance criteria |
 
 Sources sit beside diagram exports. PlantUML 1.2026.10 and Java 17 render the UML; `!pragma layout smetana` avoids a separate Graphviz installation. Lab 9 includes editable draw.io XML.
 
-For the final document, also complete the original brief, elicitation evidence, deployment view, implementation/test plan, dated schedule, and risk/maintenance plans. Labs 10–11 are not yet in this repository. A prototype is not required; submit documentation and slides by 4 December 2026.
+For the final document, also complete the original brief, elicitation evidence, deployment view, dated schedule, and risk/maintenance plans. Lab 11 is not yet in this repository. A prototype is not required; submit documentation and slides by 4 December 2026.
 
 [Course](https://moodle.innopolis.university/course/view.php?id=3704) · [Document guidance](https://moodle.innopolis.university/mod/resource/view.php?id=152625) · [Submission](https://t.me/c/4491311824/334) · [Prototype clarification](https://t.me/c/4491311824/340)
