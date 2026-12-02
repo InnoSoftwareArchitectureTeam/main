@@ -1,30 +1,31 @@
-# ADR-002 — Use one PostgreSQL database
+# ADR-002 — One PostgreSQL Database
 
 ## Status
 
-Proposed — 2026-11-12.
+Proposed.
 
 ## Context
 
-Study plans link students, courses, specializations, budgets, enrollments, and marks. InPlan must prevent overspending (FR-13), validate changes and preserve consistency (NFR-07–NFR-08), retain confirmed records (NFR-09), and produce academic reports (FR-20–FR-21). Critical changes should be auditable (NFR-10).
+Plans, budgets, courses, enrollments, and marks are related. InPlan must prevent overspending, preserve confirmed records, and report on academic results (FR-13/20/21, NFR-07–NFR-10).
 
 ## Decision
 
-Store user and academic data in one PostgreSQL database, accessible only through the backend. Use related tables, foreign keys, unique constraints, and transactions.
+Use one PostgreSQL database accessed only by the backend, with foreign keys, unique constraints, and transactions.
 
-For a budget change, lock the student's budget row, check the available amount, and update both the allocation and plan item in one transaction. All allocation changes must follow this rule so concurrent edits cannot overspend the shared budget.
+- Lock the student's budget row, check the limit, and update the allocation and plan item in one transaction. Every allocation change follows this rule.
+- Confirm a plan and create enrollments in one transaction, locking the plan and budget while validating. Check plan status and enforce unique student/course/semester registrations to prevent duplicates.
+- Retain enrollment credit/cost snapshots. Record plan and mark changes in the same transaction as their audit entries.
+- Generate reports with SQL. Use persistent storage, backups, and tested restoration.
 
-Confirm a plan and create its enrollments in one transaction. Lock the plan and budget while validating; either commit the whole operation or roll it back. Unique student/course/semester enrollments and a checked plan status prevent duplicate confirmation. Retain enrollment cost and credit snapshots as specified in Lab 6.
+## Alternatives
 
-Record plan and mark changes in an audit table in the same transaction. Generate reports with SQL queries. Use persistent storage and backups, and verify restoration.
-
-A document database would require more explicit handling of relationships. Separate databases per module would complicate the atomic updates required here.
+- **Document database:** relationships and cross-record rules need more explicit handling.
+- **Database per module:** makes these atomic updates require coordination across databases.
 
 ## Consequences
 
-- Transactions and constraints support consistent updates; SQL supports reports over related academic data.
-- The backend still implements permissions and academic rules; database constraints do not replace them.
-- A database outage affects the whole system. Backups, migrations, and recovery need operational work.
-- Reporting shares resources with normal operations. Indexing and workload tests are needed to check NFR-11–NFR-13.
+Transactions support consistent updates, and SQL supports reports over related data. The backend still enforces academic rules and permissions. Database failure affects the whole system; migrations, recovery, and reporting load require operational checks.
 
-Sources: [Lab 3 requirements](../../lab3/task3.md), [Lab 6 budget and confirmation rules](../../lab6/task6.md).
+## Links
+
+[Requirements](../../lab3/task3.md) · [Budget/history rules](../../lab6/task6.md) · [Architecture map](../task9.md)

@@ -1,6 +1,8 @@
 @startuml
+!pragma layout smetana
 title Enrollment
 skinparam shadowing false
+caption Every mark change requires an authorized lecturer and a valid mark.
 
 [*] --> Enrolled : plan confirmed / create enrollment
 Enrolled --> InProgress : course starts / begin study

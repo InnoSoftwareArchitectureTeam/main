@@ -1,4 +1,4 @@
-@startuml InPlan_Academic_Progress
+@startuml
 title InPlan — View academic progress
 hide footbox
 skinparam shadowing false
@@ -12,8 +12,7 @@ participant "enrollment : Enrollment" as Enrollment
 participant "mark : Mark" as Mark
 
 note over Student, Mark
-  Example: an authenticated student has one passed course
-  that belongs to the selected specialization.
+  Authenticated student; one passed, eligible course.
 end note
 
 User -> Student : 1. viewProgress(spec)

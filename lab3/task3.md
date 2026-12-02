@@ -1,77 +1,96 @@
-# lab3
+# Lab 3 — Requirements
 
-# InPlan — Functional Requirements
+## Purpose and scope
 
-## Overview
+InPlan supports individual study plans, specialization progress, and course-budget allocation. Students manage their plans and view marks. Lecturers assign marks. The academic office maintains model programmes and generates reports.
 
-InPlan is a system for automating individual study plan creation.
+Academic credits measure study load. A **credit budget** pays course costs in a common budget unit; it is separate from academic credits. The unit and university limits need confirmation.
 
-The system allows students to choose courses, build an individual study plan, track progress toward a specialization, and distribute their credit budget across paid courses.
+The tables preserve the project's requirement IDs. The source questions are in [Lab 2](../lab2/task2.md); they identify what to validate, not completed interviews. No mock or real stakeholder answers are claimed.
 
-The academic office can create model study programs and receive reports on academic performance. Lecturers can assign marks to students.
+**MoSCoW:** Must Have = required for the first release; Should Have = useful if capacity permits; Could Have = optional; Won't Have = excluded. Core planning, access control, and academic records take priority over convenience features. The proposed Product Owner resolves conflicts with the academic office and records changes.
 
-## Functional Requirements
+## Functional requirements
 
-| ID | Requirement | Priority |
-|---|---|---|
-| FR-01 | The system shall allow students to view the list of available courses. | Must Have |
-| FR-02 | The system shall display course information, including course requirements, number of credits, field of study, and cost. | Must Have |
-| FR-03 | The system shall allow students to select courses for their individual study plan. | Must Have |
-| FR-04 | The system shall allow students to remove previously selected courses from their study plan. | Must Have |
-| FR-05 | The system shall allow students to select a specialization. | Must Have |
-| FR-06 | The system shall display the list of core courses required for the selected specialization. | Must Have |
-| FR-07 | The system shall calculate the total number of credits in the student's study plan. | Must Have |
-| FR-08 | The system shall verify whether the selected courses satisfy the specialization requirements. | Must Have |
-| FR-09 | The system shall notify the student if mandatory core courses for the selected specialization are missing. | Must Have |
-| FR-10 | The system shall notify the student if the total credit requirement for the specialization is not satisfied. | Must Have |
-| FR-11 | The system shall allow students to allocate their available credit budget across selected courses. | Must Have |
-| FR-12 | The system shall calculate the total cost of selected courses. | Must Have |
-| FR-13 | The system shall prevent the student from exceeding the available credit budget. | Must Have |
-| FR-14 | The system shall allow the academic office to create model study programmes. | Must Have |
-| FR-15 | The system shall allow the academic office to define courses included in a model study programme. | Must Have |
-| FR-16 | The system shall allow lecturers to assign marks to students for courses they teach. | Must Have |
-| FR-17 | The system shall allow students to view their marks. | Must Have |
-| FR-18 | The system shall allow students to track their academic progress. | Must Have |
-| FR-19 | The system shall calculate progress toward completion of the selected specialization. | Must Have |
-| FR-20 | The system shall allow the academic office to generate reports on academic performance by field of study. | Must Have |
-| FR-21 | The system shall allow the academic office to generate reports on academic performance by specialization. | Must Have |
-| FR-22 | The system should show students how many credits remain to complete their specialization. | Should Have |
-| FR-23 | The system should warn students when a selected course does not satisfy its prerequisites. | Should Have |
-| FR-24 | The system should allow students to compare their individual study plan with a model study programme. | Should Have |
-| FR-25 | The system should provide filtering of courses by field of study, credits, and specialization. | Should Have |
-| FR-26 | The system could recommend additional courses that help the student satisfy specialization requirements. | Could Have |
-| FR-27 | The system could provide a dashboard showing academic progress, budget usage, and remaining credits. | Could Have |
-| FR-28 | The system will not automatically enroll students in courses without their confirmation. | Won't Have |
+| ID | Required behavior | Priority |
+| --- | --- | --- |
+| FR-01 | Students can browse available courses. | Must Have |
+| FR-02 | Course details show requirements, academic credits, field, and cost. | Must Have |
+| FR-03 | Students can add courses to their plans. | Must Have |
+| FR-04 | Students can remove courses from editable plans. | Must Have |
+| FR-05 | Students can select a specialization. | Must Have |
+| FR-06 | Students can see its required core courses. | Must Have |
+| FR-07 | The system calculates a plan's academic credits. | Must Have |
+| FR-08 | The system checks the plan against specialization requirements. | Must Have |
+| FR-09 | Students see which core courses are missing. | Must Have |
+| FR-10 | Students see any shortfall in required academic credits. | Must Have |
+| FR-11 | Students can allocate their budget to selected courses. | Must Have |
+| FR-12 | The system calculates the total cost of selected courses. | Must Have |
+| FR-13 | An allocation exceeding the student's budget is rejected. | Must Have |
+| FR-14 | Academic office employees can create model study programmes. | Must Have |
+| FR-15 | They can define the courses in each model programme. | Must Have |
+| FR-16 | Lecturers can assign marks for courses they teach. | Must Have |
+| FR-17 | Students can view their marks. | Must Have |
+| FR-18 | Students can view their academic progress. | Must Have |
+| FR-19 | The system calculates progress toward a specialization. | Must Have |
+| FR-20 | The academic office can report performance by field of study. | Must Have |
+| FR-21 | The academic office can report performance by specialization. | Must Have |
+| FR-22 | Students can see the credits still needed for a specialization. | Should Have |
+| FR-23 | Students receive a warning for unmet course prerequisites. | Should Have |
+| FR-24 | Students can compare their plan with a model programme. | Should Have |
+| FR-25 | Students can filter courses by field, credits, and specialization. | Should Have |
+| FR-26 | The system can suggest courses that meet missing requirements. | Could Have |
+| FR-27 | A dashboard can combine progress, budget use, and remaining credits. | Could Have |
+| FR-28 | Automatic enrollment without student confirmation is excluded. | Won't Have |
 
-# InPlan — Non-Functional Requirements
+## Non-functional requirements
 
-## Overview
+| ID | Required quality or constraint | Priority |
+| --- | --- | --- |
+| NFR-01 | Personal academic data requires authentication. | Must Have |
+| NFR-02 | Access is controlled by student, lecturer, and academic-office roles. | Must Have |
+| NFR-03 | Students can change only their own plans. | Must Have |
+| NFR-04 | Lecturers can change marks only for their assigned courses. | Must Have |
+| NFR-05 | Programme management and academic reporting require the office role. | Must Have |
+| NFR-06 | Unauthorized requests cannot read or change protected data. | Must Have |
+| NFR-07 | Course, credit, budget, and specialization data is validated before saving. | Must Have |
+| NFR-08 | Plans, credits, costs, and specialization checks remain consistent after updates. | Must Have |
+| NFR-09 | Confirmed plans and marks survive a normal application restart. | Must Have |
+| NFR-10 | Critical plan and mark changes are recorded in an audit history. | Should Have |
+| NFR-11 | Normal operations should finish within 2 seconds under the agreed workload. | Should Have |
+| NFR-12 | Academic reports should finish within 10 seconds under that workload. | Should Have |
+| NFR-13 | Students and staff can work concurrently without conflicting updates corrupting data. | Should Have |
+| NFR-14 | Validation errors identify the violated rule. | Should Have |
+| NFR-15 | The interface works in modern desktop browsers. | Should Have |
+| NFR-16 | Identity, study planning, and academic reporting have separate responsibilities. | Should Have |
+| NFR-17 | Academic-rule changes do not require changes to unrelated features. | Should Have |
+| NFR-18 | The interface can support tablets and mobile devices. | Could Have |
+| NFR-19 | Notifications can remind students about incomplete plans. | Could Have |
+| NFR-20 | Offline operation is excluded from the first release. | Won't Have |
 
-The following non-functional requirements define the expected quality attributes of the InPlan system.
+## Architectural constraints and open decisions
 
-The requirements are written so that they can be objectively verified where possible.
+| ID | Constraint | Source and status |
+| --- | --- | --- |
+| C-01 | Use an online browser interface; no offline mode. | NFR-15/20, proposed baseline. |
+| C-02 | Keep academic credits separate from budget amounts. | FR-07/11/12; budget unit and limits await Q4. |
+| C-03 | Restrict changes by role, plan ownership, and lecturer assignment. | NFR-01–NFR-06; validate with Q13. |
+| C-04 | Preserve academic records and prevent partial or over-budget updates. | NFR-07–NFR-09; validate recovery expectations with Q14. |
 
-## Non-Functional Requirements
+A single-university pilot is a planning assumption. Capacity, launch location, eligibility, language, budget, and post-confirmation changes still need stakeholder answers. The backend and database choices are proposals in [Lab 9](../lab9/task9.md), not customer-imposed constraints.
 
-| ID | Requirement | Priority |
-|---|---|---|
-| NFR-01 | The system shall require authentication before providing access to personal academic information. | Must Have |
-| NFR-02 | The system shall provide role-based access control for students, lecturers, and academic office employees. | Must Have |
-| NFR-03 | Students shall only be able to modify their own study plans. | Must Have |
-| NFR-04 | Lecturers shall only be able to assign or modify marks for courses for which they are authorized. | Must Have |
-| NFR-05 | Academic office users shall have access to study programme management and academic reporting functions. | Must Have |
-| NFR-06 | The system shall protect student academic and personal data from unauthorized access. | Must Have |
-| NFR-07 | The system shall validate all course, credit, budget, and specialization data before saving changes. | Must Have |
-| NFR-08 | The system shall preserve consistency between selected courses, calculated credits, course costs, and specialization requirements. | Must Have |
-| NFR-09 | The system shall prevent loss of confirmed study-plan and mark data during normal system operation. | Must Have |
-| NFR-10 | The system shall record changes to critical academic data, including marks and study plans. | Should Have |
-| NFR-11 | The system should return normal user operations within 2 seconds under expected workload. | Should Have |
-| NFR-12 | Academic reports should be generated within 10 seconds under expected workload. | Should Have |
-| NFR-13 | The system should support concurrent access by students, lecturers, and academic office employees. | Should Have |
-| NFR-14 | The user interface should clearly display validation errors when a study plan violates course, credit, specialization, or budget constraints. | Should Have |
-| NFR-15 | The system should be usable through modern desktop web browsers. | Should Have |
-| NFR-16 | The system should maintain a clear separation between academic data, user data, and reporting functionality to support maintainability. | Should Have |
-| NFR-17 | The system should support modification of course and specialization rules without requiring changes to unrelated system functionality. | Should Have |
-| NFR-18 | The system could provide responsive support for tablets and mobile devices. | Could Have |
-| NFR-19 | The system could provide notifications about incomplete study plans or missing specialization requirements. | Could Have |
-| NFR-20 | Offline operation will not be supported in the initial version. | Won't Have |
+## Traceability and acceptance examples
+
+These are proposed checks, not executed tests. Use an isolated test environment with synthetic student, lecturer, course, and mark records.
+
+| Source questions | Requirements | Design | Example check |
+| --- | --- | --- | --- |
+| Q2, Q7, Q8 | FR-01–FR-04, FR-25 | Student, Course, StudyPlan | Add an available course and remove it; totals change once. Reject a duplicate course. |
+| Q5, Q9 | FR-05–FR-10, FR-19, FR-22/23 | Specialization, StudyPlan, AcademicProgress | A complete plan passes; missing core courses and credit shortfalls are listed. Unmet prerequisites produce warnings. |
+| Q4, Q8 | FR-11–FR-13, NFR-07/08 | CreditBudget, PlanItem | Accept allocation at the limit; reject an amount above it without changing either record. Concurrent allocations cannot overspend. |
+| Q2, Q10, Q11 | FR-14–FR-18, FR-20/21, FR-24 | ModelStudyProgramme, Enrollment, Mark, AcademicReport | Save a programme and mark; compare progress and reports with a hand-calculated fixture. Ungraded records do not become zero marks. |
+| Q13 | NFR-01–NFR-06 | User and role classes | Deny anonymous access, editing another student's plan, and grading an unassigned course. |
+| Q14 | NFR-09/10 | PostgreSQL and audit history | Restart after a committed update; the record remains. Check the actor, time, and change in the audit record. |
+| Q12, Q14 | NFR-11–NFR-15 | Backend and browser | Agree data volume, concurrency, measurement statistic, and browser versions before measuring the 2-second/10-second targets. These targets are not yet verified. |
+
+[Lab 6](../lab6/task6.md) defines the class responsibilities and remaining rule assumptions. Optional recommendations and the combined dashboard remain outside its core model.
