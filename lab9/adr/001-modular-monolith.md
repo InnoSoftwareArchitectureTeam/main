@@ -6,7 +6,7 @@ Proposed.
 
 ## Context
 
-InPlan needs access control and separate responsibilities (NFR-01/06). Independent service deployment is not required.
+InPlan needs access control (NFR-01) for planning and reporting workflows. Separate modules are a design choice; independent service deployment is not required.
 
 ## Decision
 

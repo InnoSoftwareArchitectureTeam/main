@@ -1,66 +1,37 @@
 # Lab 3 — Requirements
 
-InPlan lets students manage study plans and lets staff manage academic records. **Academic credits** measure study load; the **course budget** pays course costs. They are separate units.
-
-These proposals come from the project scope and [Lab 2 questions](../lab2/task2.md). MoSCoW priorities mean: **Must** = required, **Should** = useful, **Could** = optional, **Won't** = excluded from this release. The Product Owner resolves priorities with the academic office.
+InPlan supports student study plans and staff academic records. Requirements are proposals based on [Lab 2 questions](../lab2/task2.md), not confirmed interviews. Existing IDs are retained.
 
 ## Functional requirements
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| FR-01 | Students can browse courses with prerequisites, credits, field, and cost. | Must |
-| FR-02 | Students can add courses to a draft plan. | Must |
-| FR-03 | Students can remove courses from a draft plan. | Must |
-| FR-04 | Students can choose a specialization. | Must |
-| FR-05 | Students can see the specialization’s required core courses. | Must |
-| FR-06 | Plan validation lists missing core courses, credit shortfalls, and prerequisite warnings. | Must |
-| FR-07 | Students can see the total academic credits in a plan. | Must |
-| FR-08 | Students can see the total cost of selected courses. | Must |
-| FR-09 | Students can allocate their course budget without exceeding its limit. | Must |
-| FR-10 | The academic office can create model programmes. | Must |
-| FR-11 | The academic office can change the courses in a model programme. | Must |
-| FR-12 | Lecturers can record or correct marks for their courses. | Must |
-| FR-13 | Students can view their marks. | Must |
-| FR-14 | Students can see specialization progress and remaining credits. | Must |
-| FR-15 | The academic office can generate performance reports by field or specialization. | Must |
-| FR-16 | Students can filter courses by field, credits, and specialization. | Should |
-| FR-17 | Students can compare their plan with a model programme. | Should |
-| FR-18 | The system can suggest courses that meet missing requirements. | Could |
-| FR-19 | A dashboard can combine progress and budget information. | Could |
-| FR-20 | Enrollment without student confirmation is excluded. | Won’t |
+| FR-01 | Students browse courses with prerequisites, credits, field, and cost. | Must |
+| FR-02 | Students add/remove draft courses; credit and cost totals update. | Must |
+| FR-04 | Students choose a specialization and see its core courses. | Must |
+| FR-06 | Plan validation shows missing core courses, credit shortfalls, and prerequisite warnings. | Must |
+| FR-09 | Students allocate course funding within course costs and their budget. | Must |
+| FR-10 | The academic office creates/edits model programmes with course lists. | Must |
+| FR-12 | Assigned lecturers record or correct course marks. | Must |
+| FR-14 | Students view their academic record: marks, specialization progress, and remaining credits. | Must |
+| FR-15 | The academic office generates performance reports by field or specialization. | Must |
+| FR-16 | Students filter courses by field, credits, and specialization. | Should |
+| FR-20 | Students explicitly confirm valid plans to create enrollments once. Invalid confirmation changes nothing. | Must |
 
 ## Non-functional requirements
 
 | ID | Requirement | Priority |
 | --- | --- | --- |
-| NFR-01 | Require authentication; students edit only their own plans, lecturers grade only assigned courses, and office functions require the office role. | Must |
-| NFR-02 | Reject invalid data and over-budget changes; save related updates together, including during concurrent edits. | Must |
-| NFR-03 | Confirmed plans and marks survive an application restart. | Must |
-| NFR-04 | Target 2 seconds for normal operations and 10 seconds for reports under an agreed workload. | Should |
-| NFR-05 | Support modern desktop browsers. | Should |
-| NFR-06 | Keep identity, planning, and reporting responsibilities separate so rule changes stay local. | Should |
-| NFR-07 | Record who changed plans or marks, when, and what changed. | Should |
-| NFR-08 | Support mobile devices and tablets. | Could |
-| NFR-09 | Notify students about incomplete plans. | Could |
-| NFR-10 | Offline operation is excluded. | Won't |
+| NFR-01 | Require login. Students access only their own academic records; lecturers access assigned courses; programme management and reports require the office role. | Must |
+| NFR-02 | Reject invalid changes; save valid changes completely or not at all, including concurrent edits. | Must |
+| NFR-03 | Committed plans and marks survive an application restart. | Must |
+| NFR-04 | At the pilot test load below, 95% of normal requests finish within 2 seconds and 95% of report requests within 10 seconds. | Should |
 
-## Constraints
+## MoSCoW priorities and constraints
 
-- Online browser access; no offline mode (NFR-05/10).
-- Academic credits and budget amounts use different units (FR-07–FR-09).
-- Role restrictions and consistent records constrain all components (NFR-01–NFR-03).
-- One university is a pilot assumption. Capacity, budget units, pass thresholds, language, and plan-change rules need stakeholder answers. PostgreSQL and a modular backend are proposed choices, not customer constraints.
+- **Must:** core workflows and data protection. **Should:** filtering and response-time targets improve usability. **Could:** no additional features selected. **Won't:** programme comparison, recommendations, a separate dashboard, mobile-specific UI, and offline use. The Product Owner resolves priorities with the academic office.
+- Proposed pilot: one university, online desktop browser, one backend and PostgreSQL. Verify browser workflows in Chromium and Firefox; record versions with results.
+- Academic credits measure study load; budget amounts pay course costs. Budget units, pass thresholds, and confirmed-plan amendment rules need stakeholder agreement.
+- Proposed performance check: staging, 20 concurrent users, 100 courses, 1,000 enrollments, and 10 minutes of requests (90% normal operations, 10% reports). These are test assumptions, not confirmed capacity limits; record results separately for the two request types.
 
-## Acceptance examples
-
-These are planned checks using synthetic data, not completed tests.
-
-| Check | Expected result |
-| --- | --- |
-| Add/remove a course; validate an incomplete plan | Totals update once; missing courses/credits are listed. |
-| Allocate at the budget limit, then above it | Accept the first change; reject the second without partial updates. |
-| Edit another student's plan or grade an unassigned course | Access denied. |
-| Record a mark and generate progress/report | Results match hand-calculated data; ungraded courses are not zero marks. |
-| Restart after a committed update | Confirmed records remain. |
-
-Before checking NFR-04/05, agree data volume, concurrency, timing statistic, and browser versions. [Lab 6](../lab6/task6.md) maps the behavior to classes; [Lab 9](../lab9/task9.md) records architecture choices.
+[Lab 6](../lab6/task6.md) defines validation and calculation rules. [Lab 10](../lab10/task10.md) gives planned checks and acceptance criteria; no implementation or test results are claimed.
