@@ -1,0 +1,1040 @@
+% Generated from content.json. Edit this file directly and compile it, or regenerate from JSON.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=25mm,right=20mm,top=30mm,bottom=25mm]{geometry}
+\usepackage{setspace,titlesec,indentfirst}
+\usepackage{longtable,booktabs,array}
+\usepackage{graphicx,float,pdflscape,caption}
+\usepackage{enumitem,needspace,xurl}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={InPlan System Documentation},pdfauthor={Ivan Filatov; Amir Gabdullin; Andrey Novikov; Albert Arseglov}}
+\onehalfspacing
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\raggedbottom
+\pagestyle{plain}
+\titleformat{\section}{\centering\normalfont\LARGE}{\Roman{section}}{1em}{}
+\titleformat{\subsection}{\normalfont\small\itshape}{\Alph{subsection}.}{1em}{}
+\titlespacing*{\section}{0pt}{0pt}{18pt}
+\titlespacing*{\subsection}{0pt}{14pt}{8pt}
+\captionsetup{font=small,labelfont=normalfont,labelsep=colon,justification=centering}
+\renewcommand{\thetable}{\Roman{table}}
+\setlist[itemize]{leftmargin=7mm,itemsep=3pt,topsep=5pt}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{10pt}
+\setcounter{tocdepth}{2}
+\AtBeginDvi{\special{pdf:minorversion 7}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{0.26\textheight}
+{\LARGE InPlan System Documentation\par}
+\vspace{16mm}
+{\large Ivan Filatov, Amir Gabdullin\par
+Andrey Novikov, Albert Arseglov\par}
+\vspace{8mm}
+{\large\itshape Innopolis University\par}
+\vspace{13mm}
+{\large December 3, 2026\par}
+\end{titlepage}
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Introduction and business context}
+InPlan helps students assemble individual study plans, allocate a course budget and follow academic progress. Lecturers record marks; the academic office maintains model programmes and requests performance reports. The intended benefit is one consistent view of planned study, funding and earned results, reducing conflicting manual calculations.
+
+
+\subsection{Baseline and provenance}
+The available project brief is reconstructed from the team repository \cite{ref1}: students choose courses and a specialization, allocate a budget, and track progress; staff maintain programmes, marks and reports. The original instructor-issued project-selection text was not supplied. This reconstruction is not presented as a verbatim original brief. A later source check must reconcile it with that brief.
+
+
+The report uses the reduced baseline of 11 functional and 4 non-functional requirements. Programme comparison, recommendations, a separate dashboard, mobile-specific UI and offline use are excluded. Explicit confirmation and transaction rules make the selected scope concrete; they are design decisions, not claims about university regulations.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3800\linewidth-2\tabcolsep\relax}}
+\caption{Stakeholders and proposed value}\\
+\toprule
+\textbf{Stakeholder} & \textbf{Need /\allowbreak{} value} & \textbf{Success evidence} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Stakeholder} & \textbf{Need /\allowbreak{} value} & \textbf{Success evidence} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Student & Build a feasible plan and understand personal results. & T01--T05: correct totals, clear errors and explicit confirmation. \\
+\addlinespace[4pt]
+Lecturer & Enter and correct marks for assigned courses. & T06 and T08: correct results and denied unauthorized changes. \\
+\addlinespace[4pt]
+Academic office & Maintain programmes and compare academic outcomes. & T06--T07: saved programmes and reproducible reports. \\
+\addlinespace[4pt]
+University operator & Recover records and run the pilot safely. & T09 and T11: restart and restore checks. \\
+\end{longtable}
+\endgroup
+
+\subsection{Business goals}
+G1: make plan approval understandable and reproducible (FR-01/\allowbreak{}02/\allowbreak{}04/\allowbreak{}06/\allowbreak{}09/\allowbreak{}20). G2: provide a consistent academic record and reporting basis (FR-10/\allowbreak{}12/\allowbreak{}14/\allowbreak{}15). G3: prevent unauthorized access and partial academic updates (NFR-01/\allowbreak{}02/\allowbreak{}03). No measured business improvement or deployed service is claimed.
+
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Scope, constraints and assumptions}
+The pilot covers one university and one planning cycle. Eligibility is limited to provisioned students, assigned lecturers and academic-office accounts. It uses online desktop browsers. No external student-information system, payment provider or identity federation is assumed; catalogue and account data are provisioned by authorized administrators.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1900\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3300\linewidth-2\tabcolsep\relax}}
+\caption{Boundaries and assumption register}\\
+\toprule
+\textbf{ID /\allowbreak{} status} & \textbf{Decision or limit} & \textbf{Source /\allowbreak{} resolution} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{ID /\allowbreak{} status} & \textbf{Decision or limit} & \textbf{Source /\allowbreak{} resolution} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+C01 \textbullet{} course & Submit final documentation and slides by 4 December 2026; prototype not required. & Course announcements \cite{ref8}. These are coursework dates, not a software launch date. \\
+\addlinespace[4pt]
+A01 \textbullet{} proposed & One university; English UI/\allowbreak{}documentation; Europe/\allowbreak{}Moscow for display, UTC for stored timestamps. & Pilot simplification. Product Owner confirms with office before implementation. \\
+\addlinespace[4pt]
+A02 \textbullet{} proposed & One active plan per student for the pilot cycle. Confirmed plans are read-only; enrollments persist independently. & Lab 6 design \cite{ref1}. Future cycle rollover/\allowbreak{}amendments require a separate policy. \\
+\addlinespace[4pt]
+A03 \textbullet{} unresolved & Budget unit, grading scale, pass threshold and eligibility rules. Credits and budget are different units. & Lab 2 Q3--5. Office must approve before real academic data is used. \\
+\addlinespace[4pt]
+A04 \textbullet{} proposed & 20 concurrent users, 100 courses, 1,000 enrollments; 10-minute load, 90\% normal operations /\allowbreak{} 10\% reports. & Lab 3 test assumptions \cite{ref1}; a reproducible baseline, not a capacity promise. \\
+\addlinespace[4pt]
+A05 \textbullet{} proposed & One Linux host, 2 vCPU /\allowbreak{} 4 GiB RAM /\allowbreak{} 40 GiB disk; separate backup host and isolated staging instance. & Initial test environment; measure and revise after T10/\allowbreak{}T11. Infrastructure budget is unconfirmed. \\
+\addlinespace[4pt]
+A06 \textbullet{} proposed & One backend and PostgreSQL; Chromium and Firefox desktop workflows. & ADR-001/\allowbreak{}002. Record actual versions in test evidence; no offline mode. \\
+\addlinespace[4pt]
+A07 \textbullet{} proposed & Daily backup; 7 daily and 4 weekly copies. Restore within 4 hours; at most 24 hours of data loss after storage failure. & Pilot recovery trade-off; operator and office must approve before launch. \\
+\end{longtable}
+\endgroup
+
+No numeric staffing or financial budget is assumed. The four named authors are the course team; operational roles in this report are proposed accountabilities, not evidence that these duties have already been assigned.
+
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Development model and methodology}
+Use iterative, incremental development with Scrum \cite{ref3}. Academic rules remain uncertain, while catalogue, planning and reporting can be reviewed in small increments. A single backend keeps integration manageable for the four-person team. This is a proposed process, not a history of completed Sprints.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.7000\linewidth-2\tabcolsep\relax}}
+\caption{Alternatives considered}\\
+\toprule
+\textbf{Approach} & \textbf{Fit for InPlan} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Approach} & \textbf{Fit for InPlan} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Waterfall & Clear stage outputs, but unconfirmed academic rules would make a fixed early baseline expensive to revise. \\
+\addlinespace[4pt]
+Iterative /\allowbreak{} incremental \textbullet{} chosen & Review a usable slice, correct rules and update linked artifacts before the next slice. \\
+\addlinespace[4pt]
+Spiral & Explicit risk analysis is useful, but a full risk-driven cycle adds overhead to this bounded pilot. \\
+\addlinespace[4pt]
+Scrum \textbullet{} chosen & Fixed review rhythm and an ordered backlog suit uncertain requirements and a small team. \\
+\addlinespace[4pt]
+XP practices /\allowbreak{} RUP & Use small automated tests and peer review from XP. RUP offers more formal artifacts than this pilot currently needs. \\
+\end{longtable}
+\endgroup
+
+The Lab 5 Rockwood exercise gives XP and Scrum equal provisional scores (24 each); it supports a trade-off, not an objective proof that Scrum is uniquely best \cite{ref4}. Team experience was not measured, so peer review and short increments remain necessary.
+
+
+\subsection{Working agreement}
+Proposed accountabilities: Product Owner prioritizes scope with the office; Scrum Master facilitates the process; Developers implement, test and document. Use two-week Sprints, Sprint Planning, a 15-minute Daily Scrum, Sprint Review and Retrospective. Maintain Product/\allowbreak{}Sprint Goals and their backlogs. Roles can be combined in this small team.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1900\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3300\linewidth-2\tabcolsep\relax}}
+\caption{Lifecycle outputs and review gates}\\
+\toprule
+\textbf{Stage} & \textbf{Output and exit condition} & \textbf{Reviewer /\allowbreak{} feedback} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Stage} & \textbf{Output and exit condition} & \textbf{Reviewer /\allowbreak{} feedback} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Clarify & Sourced requirement, priority and normal/\allowbreak{}failure acceptance examples. & Product Owner; unresolved rules enter the assumption register. \\
+\addlinespace[4pt]
+Design & Updated diagrams, interfaces and decision rationale. & Peer reviewer; inconsistent views return to design. \\
+\addlinespace[4pt]
+Implement /\allowbreak{} test & Integrated change and recorded verification evidence. & Peer reviewer and QA role; failures return to backlog. \\
+\addlinespace[4pt]
+Release /\allowbreak{} operate & Approved release, rollback and tested recovery plan. & Release owner and office representative; incidents create backlog items. \\
+\end{longtable}
+\endgroup
+
+Done means reviewed, tested, integrated and documented, with affected IDs and diagrams updated. A change request records its reason, affected requirements, effort and risk; the Product Owner reorders the backlog and records any priority override.
+
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Require\-ments gathering}
+The elicitation plan uses semi-structured interviews with students, lecturers and the academic office, a walkthrough of draft/\allowbreak{}confirmation scenarios, and review of existing project notes. Each role is included because it owns a different academic action. No real interviews are claimed: Appendix B contains explicitly simulated records dated when this document was prepared.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.5100\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2100\linewidth-2\tabcolsep\relax}}
+\caption{Questions and intended evidence}\\
+\toprule
+\textbf{Lab 2 questions} & \textbf{Method /\allowbreak{} participant} & \textbf{Finding IDs} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Lab 2 questions} & \textbf{Method /\allowbreak{} participant} & \textbf{Finding IDs} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Q1--2: problems and success & Student and office interview; define value and observable outcomes. & F01, F06 \\
+\addlinespace[4pt]
+Q3--5: limits and eligibility & Office rule walkthrough; separate study credits, budget and plan states. & F02, F03, F08 \\
+\addlinespace[4pt]
+Q6: selection, allocation, confirmation & Student scenario walkthrough with valid and invalid plans. & F01, F02, F03 \\
+\addlinespace[4pt]
+Q7: marks & Lecturer interview; check assignment and correction rules. & F04 \\
+\addlinespace[4pt]
+Q8: programmes /\allowbreak{} reports & Office interview with a small hand-calculated report. & F05, F06 \\
+\addlinespace[4pt]
+Q9--10: load, access and recovery & Operator and office review of proposed test conditions. & F07, F08 \\
+\end{longtable}
+\endgroup
+
+\subsection{Validation procedure}
+For each mock finding, compare the proposed behavior with the baseline and existing diagrams; define one normal and one boundary/\allowbreak{}failure example where relevant. Check credit and budget units separately. The traceability matrix in Section 10 links each retained requirement to a source, design element and planned verification.
+
+
+Real validation remains a pre-implementation activity: the Product Owner obtains office agreement on A01--A07 and records the source/\allowbreak{}date of each answer. A rejected assumption changes the requirement, affected diagrams, tests and schedule together. Simulated agreement must not be presented as stakeholder approval.
+
+
+\subsection{Prioritization}
+MoSCoW: Must items provide core workflows and protect records; Should items add useful filtering and response-time targets; no Could feature is selected. Won't items are programme comparison, recommendations, a separate dashboard, mobile-specific UI and offline use. The Product Owner resolves conflicts with the office and records the reason for an override. Reduced requirement IDs are retained to avoid reusing old identifiers.
+
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Functional requirements}
+The following 11 requirements define the reduced release scope. Their sources and design links are in Section 10. Normal and failure cases are expanded in Section 9; the final column identifies their acceptance checks.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep\relax}}
+\caption{Prioritized functional requirements}\\
+\toprule
+\textbf{ID} & \textbf{Required behavior} & \textbf{Priority} & \textbf{Acceptance} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{ID} & \textbf{Required behavior} & \textbf{Priority} & \textbf{Acceptance} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+FR-01 & Students browse courses with prerequisites, credits, field, and cost. & Must & T01: correct course details. \\
+\addlinespace[4pt]
+FR-02 & Students add/\allowbreak{}remove draft courses; credit and cost totals update. & Must & T02: add/\allowbreak{}remove once; totals update. \\
+\addlinespace[4pt]
+FR-04 & Students choose a specialization and see its core courses. & Must & T01: selected specialization and core list. \\
+\addlinespace[4pt]
+FR-06 & Plan validation shows missing core courses, credit shortfalls, and prerequisite warnings. & Must & T03: errors and prerequisite warning. \\
+\addlinespace[4pt]
+FR-09 & Students allocate course funding within course costs and their budget. & Must & T04: limits accepted; excess rejected. \\
+\addlinespace[4pt]
+FR-10 & The academic office creates/\allowbreak{}edits model programmes with course lists. & Must & T06: saved course list, no duplicates. \\
+\addlinespace[4pt]
+FR-12 & Assigned lecturers record or correct course marks. & Must & T06: assigned lecturer changes valid mark. \\
+\addlinespace[4pt]
+FR-14 & Students view their academic record: marks, specialization progress, and remaining credits. & Must & T07: marks, earned/\allowbreak{}remaining credits agree. \\
+\addlinespace[4pt]
+FR-15 & The academic office generates performance reports by field or specialization. & Must & T07: scoped report matches fixture. \\
+\addlinespace[4pt]
+FR-16 & Students filter courses by field, credits, and specialization. & Should & T01: exact matching course subset. \\
+\addlinespace[4pt]
+FR-20 & Students explicitly confirm valid plans to create enrollments once. Invalid confirmation changes nothing. & Must & T05: valid explicit confirmation only, once. \\
+\end{longtable}
+\endgroup
+
+``Edit a draft'' means adding or removing courses, not changing a confirmed academic record. ``Maintain programmes'' means creating a named programme and changing its course list. Academic credits measure study load; course funding uses a separate decimal budget unit.
+
+
+FR-20 requires explicit student confirmation. Draft validation does not enroll anyone. A failing confirmation leaves the draft and enrollment set unchanged. Prerequisite problems are warnings under the current scope; they are not silently upgraded to mandatory blocks.
+
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Quality attributes and verification conditions}
+Four non-functional requirements cover the essential quality concerns. The targets below are proposed acceptance conditions. None has been measured on an implemented system.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep\relax}}
+\caption{Quality scenarios}\\
+\toprule
+\textbf{ID /\allowbreak{} priority} & \textbf{Stimulus and environment} & \textbf{Required response /\allowbreak{} measure} & \textbf{Verification} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{ID /\allowbreak{} priority} & \textbf{Stimulus and environment} & \textbf{Required response /\allowbreak{} measure} & \textbf{Verification} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+NFR-01\newline Must & Unauthenticated or wrong-role request in staging. Students access own records; lecturers assigned courses; office manages programmes/\allowbreak{}reports. & Deny unauthorized reads/\allowbreak{}writes; no protected data returned and no record change. & T08: API and browser checks using each role and cross-student identifiers. \\
+\addlinespace[4pt]
+NFR-02\newline Must & Invalid input, concurrent allocations, duplicate confirmation or failure before commit in staging. & Reject invalid changes. Commit all related valid updates or none; no overspend or duplicate enrollment. & T04/\allowbreak{}T05: two concurrent sessions, database constraints and injected transaction failure. \\
+\addlinespace[4pt]
+NFR-03\newline Must & Application process restarts after committing a plan or mark, with storage intact. & Committed data and audit entries are unchanged after restart. & T09: compare stored records before and after restart. \\
+\addlinespace[4pt]
+NFR-04\newline Should & A04 workload in isolated A05 staging, including valid authenticated actions and reports. & At least 95\% of normal requests \ensuremath{\leq}2 s; at least 95\% of report requests \ensuremath{\leq}10 s. & T10: k6, separate timing distributions; report failed requests, versions and dataset. \\
+\end{longtable}
+\endgroup
+
+\subsection{Why these targets}
+The 2-second /\allowbreak{} 10-second limits are inherited design targets from Lab 3. Normal editing should feel responsive; reports may aggregate more records. The 20-user dataset is a deliberately small pilot assumption, not an estimate of university demand. Measure it before capacity commitments. Slow or incorrect responses cannot be hidden by timing rejected requests as successes.
+
+
+NFR-03 covers an application restart, not disk loss. Disaster recovery is the separate A07 operational plan in Section 13. Browser compatibility is constrained to recorded Chromium and Firefox versions. Module separation and auditing remain architectural choices, rather than extra top-level NFRs.
+
+
+\setstretch{1.15}
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Architecture: components and data}
+Use one modular backend and one relational database. Identity, planning and reporting are internal modules, not independent network services. This keeps transactions local and deployment small; the cost is shared failure and scaling boundaries (Appendix C). The diagrams use explicit labels and complementary views, following \cite{ref5}.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=150pt,keepaspectratio]{assets/latex/figure-1.pdf}
+\caption{Component overview. Rectangles are components; arrows show request direction. Responses use the same connection.}\label{fig:1}
+\end{figure}
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4000\linewidth-2\tabcolsep\relax}}
+\caption{Module responsibilities and data ownership}\\
+\toprule
+\textbf{Module} & \textbf{Owns /\allowbreak{} maintains} & \textbf{Interface and exchanged data} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Module} & \textbf{Owns /\allowbreak{} maintains} & \textbf{Interface and exchanged data} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Identity & User identities, roles, lecturer-course assignments and sessions. & Every request resolves actor/\allowbreak{}role before record access. Password/\allowbreak{}session details are internal. \\
+\addlinespace[4pt]
+Planning & Courses, specializations, programmes, plans, allocations, enrollments and marks. & Browser HTTPS/\allowbreak{}JSON commands return course lists, totals, validation results or saved-record IDs. \\
+\addlinespace[4pt]
+Reporting & Report scope and generated result; reads academic records. & Office report request returns counts, averages and pass rate or a retryable failure. It does not update marks. \\
+\end{longtable}
+\endgroup
+
+PostgreSQL stores the persistent records. Academic mutations also append an audit record (actor, UTC time, action, record ID and before/\allowbreak{}after values) in the same transaction. The office may read permitted reports; operators monitor technical status without routinely exposing student marks.
+
+
+Illustrative API operations: GET /\allowbreak{}courses, PUT /\allowbreak{}plans/\allowbreak{}\{id\}, POST /\allowbreak{}plans/\allowbreak{}\{id\}/\allowbreak{}validate, POST /\allowbreak{}plans/\allowbreak{}\{id\}/\allowbreak{}confirm, PUT /\allowbreak{}enrollments/\allowbreak{}\{id\}/\allowbreak{}mark, POST /\allowbreak{}reports. These are proposed contracts, not implemented endpoints. Identity checks apply to reads as well as writes; the database is never accessed directly from the browser.
+
+
+\Needspace{5\baselineskip}
+\subsection{Context and use cases}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=420pt,keepaspectratio]{assets/latex/figure-2.pdf}
+\caption{InPlan use-case view: three actors, two components and ten use cases.}\label{fig:2}
+\end{figure}
+Students browse/\allowbreak{}filter courses, manage plans and view personal results. Lecturers record marks only for assigned courses. The academic office maintains programmes and produces reports. ``Manage plan'' includes validation; filtering extends browsing; the specialization report specializes the general report.
+
+
+The diagram groups related actions for readability. FR-02/\allowbreak{}04/\allowbreak{}09/\allowbreak{}20 remain separately traceable inside plan management. Authentication is a precondition for every academic operation. There are no external-system integrations in the pilot.
+
+
+\clearpage
+\begin{landscape}
+\subsection{Static view: classes}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=125mm,keepaspectratio]{assets/latex/figure-3.pdf}
+\caption{Detailed class model: ten classes, typed members, visibility, parameter direction and association multiplicities. Set-valued fields keep rule data explicit without additional classes.}\label{fig:3}
+\end{figure}
+\end{landscape}
+\clearpage
+Lecturer.assignedCourses supplies course authorization; Course.prerequisites and offeredSemesters supply prerequisite/\allowbreak{}availability checks; Specialization.coreCourses and eligibleCourses define specialization rules. The diagram shows the main domain model, not controllers or every screen operation. Field references do not imply extra network services.
+
+
+\Needspace{5\baselineskip}
+\subsection{Dynamic view: draft validation}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=365pt,keepaspectratio]{assets/latex/figure-4.pdf}
+\caption{Add a course and validate a draft. Four class instances and eight calls; the UI actor and returns are not counted.}\label{fig:4}
+\end{figure}
+An authenticated owner selects an available course in an empty draft. In this example, the course satisfies the selected specialization's core and credit requirements. Adding it creates an allocation of zero. Validation therefore reports missing funding and leaves the plan editable. No enrollment is created.
+
+
+\subsection{Confirmation and transaction boundary}
+FR-20 is a later action, not an implied step in Figure 4. Lock the student's active plan, recheck ownership, availability, full funding, core courses and eligible credits, then create all enrollments and mark the plan confirmed in one transaction. A unique student/\allowbreak{}course/\allowbreak{}semester key rejects duplicates. Retried requests return the existing outcome without creating more records.
+
+
+The one-active-plan assumption makes the plan lock sufficient for competing allocations in the pilot. A future design with multiple active plans sharing one budget would also need a shared-budget lock; it is outside this release.
+
+
+\Needspace{5\baselineskip}
+\subsection{States: study plan and report}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=210pt,keepaspectratio]{assets/latex/figure-5.pdf}
+\caption{StudyPlan: Draft \ensuremath{\rightarrow} Checking \ensuremath{\rightarrow} Ready \ensuremath{\rightarrow} Confirmed, with validation/\allowbreak{}edit cycles.}\label{fig:5}
+\end{figure}
+Ready is not a permanent guarantee: confirmation rechecks current data. An invalid confirmation or an edit returns the plan to Draft without enrollment. Confirmed plans are read-only in the pilot.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=190pt,keepaspectratio]{assets/latex/figure-6.pdf}
+\caption{Report: Requested, Generating, Ready and Failed; generation can retry and export can repeat.}\label{fig:6}
+\end{figure}
+Labels use event [condition] /\allowbreak{} action. Only the academic office may request/\allowbreak{}export a report. Failure leaves no misleading ``ready'' result.
+
+
+\Needspace{5\baselineskip}
+\subsection{States and academic calculation rules}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=315pt,keepaspectratio]{assets/latex/figure-7.pdf}
+\caption{Enrollment: Enrolled, Studying, Passed and Failed. A correction can preserve or change the result state.}\label{fig:7}
+\end{figure}
+\begin{itemize}
+\item Each enrollment retains the course, semester, credit/\allowbreak{}cost and specialization snapshots, and one optional final mark. Authorized lecturers correct that mark rather than adding a second result.
+\item A passed course contributes once to progress. For repeated passes, use the earliest currently passing enrollment's credit snapshot; resolve same-time ties by enrollment ID. A later correction may change which record qualifies.
+\item Only specialization-eligible courses contribute credits. Completion requires both enough credits and every core course. Remaining credits = max(0, required \ensuremath{-} earned); credit progress alone does not imply completion.
+\item Field reports filter by the course field; specialization reports use the enrollment specialization snapshot. Count distinct students. Average mark and pass rate use recorded marks only; an empty set yields ``no data'', not zero.
+\end{itemize}
+The grading scale and pass threshold remain configurable office rules (A03). Test values in Section 9 are synthetic examples only. This pilot does not implement a confirmed-plan amendment workflow.
+
+
+\Needspace{5\baselineskip}
+\subsection{Physical view and deployment}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=315pt,keepaspectratio]{assets/latex/figure-8.pdf}
+\caption{Proposed runtime topology, deployed artifacts and connections. The same layout is used in isolated staging.}\label{fig:8}
+\end{figure}
+A05 proposes a university-managed Linux host. Caddy terminates HTTPS and serves the static browser UI; a FastAPI image handles requests; PostgreSQL uses a persistent volume. Only port 443 is public. SQL and internal HTTP stay on the private container network. Backup copies leave the host over an encrypted channel to separate storage.
+
+
+Staging has separate instances, secrets and synthetic data; it does not share the production database. Configuration contains environment name, database address and rule settings. Credentials are injected as restricted mounted secrets, excluded from Git, images and logs. Actual hosting and retention must be approved before real data is loaded.
+
+
+This topology favors simple operation over high availability. Loss of the host interrupts all functions. A07 and Section 13 define recovery; no uptime percentage or production deployment is claimed.
+
+
+\onehalfspacing
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Implementation, integration and release plan}
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep\relax}}
+\caption{Implementation sequence}\\
+\toprule
+\textbf{Step /\allowbreak{} owner} & \textbf{Work and integration} & \textbf{Exit evidence} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Step /\allowbreak{} owner} & \textbf{Work and integration} & \textbf{Exit evidence} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+1 \textbullet{} Backend lead & Provision roles and schema; implement login and guarded academic API reads/\allowbreak{}writes. & T08 passes; migrations reviewed. \\
+\addlinespace[4pt]
+2 \textbullet{} Backend lead & Catalogue, specialization, draft selection, allocation and confirmation in one backend. & T01--T05 pass against PostgreSQL. \\
+\addlinespace[4pt]
+3 \textbullet{} Backend lead & Programmes, marks, progress, office reports and transactional audit. & T06/\allowbreak{}T07/\allowbreak{}T09 pass with known fixtures. \\
+\addlinespace[4pt]
+4 \textbullet{} Frontend lead & Plain HTML/\allowbreak{}JavaScript workflows; display validation errors; integrate HTTPS/\allowbreak{}JSON. & Chromium/\allowbreak{}Firefox workflow checks pass. \\
+\addlinespace[4pt]
+5 \textbullet{} Release owner & Package pinned dependencies and Docker Compose; deploy staging and run recovery/\allowbreak{}load checks. & T10/\allowbreak{}T11 evidence reviewed; release decision recorded. \\
+\end{longtable}
+\endgroup
+
+\subsection{Tools and integration}
+Proposed tools: Python/\allowbreak{}FastAPI, PostgreSQL, HTML/\allowbreak{}JavaScript, Git/\allowbreak{}GitHub, Docker Compose and Caddy. Use pytest for unit/\allowbreak{}API/\allowbreak{}database tests, Playwright for browser workflows and k6 for load. A future CI job should run validation on each change; no configured application CI pipeline or executed application tests are claimed.
+
+
+\subsection{Release and rollback}
+Release owner: record image/\allowbreak{}version and migration IDs; back up the database; verify the backup; apply reviewed backward-compatible migrations; deploy the new image; check login, draft validation, mark reading and a report. Monitor errors and latency. Reject launch if a Must check fails or recovery has not been demonstrated.
+
+
+On a failed release, stop further changes and revert the application image while keeping a compatible schema. Do not blindly reverse destructive migrations. Restore the verified backup only when needed, with office approval of possible data loss; rerun integrity and smoke checks before reopening writes.
+
+
+Document API inputs/\allowbreak{}outputs, validation rules, startup commands and recovery steps beside the implementation. Review dependency versions and migration compatibility before each release.
+
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Functional verification plan}
+All checks are planned, not executed. Synthetic fixture: student S1, budget 100 budget units; specialization SP has core A and B, eligible A/\allowbreak{}B/\allowbreak{}C and requires 10 academic credits. A: 4 credits, cost 40; B: 6 credits, cost 60, prerequisite A; C: 3 credits, cost 30. All are offered in the test semester. Example marks are 0--100 with a pass threshold of 60; these are not university policy. Each test starts from a fresh fixture unless its sequence explicitly says otherwise.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1900\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4400\linewidth-2\tabcolsep\relax}}
+\caption{Functional scenarios and expected outcomes}\\
+\toprule
+\textbf{Test /\allowbreak{} coverage} & \textbf{Input or stimulus} & \textbf{Expected result} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Test /\allowbreak{} coverage} & \textbf{Input or stimulus} & \textbf{Expected result} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+T01\newline FR-01/\allowbreak{}04/\allowbreak{}16 & Browse A/\allowbreak{}B/\allowbreak{}C; choose SP; filter to 6 credits. & Correct field/\allowbreak{}prerequisite/\allowbreak{}cost/\allowbreak{}credits; core list A/\allowbreak{}B; only B matches the credit filter. Empty matches show an empty list. \\
+\addlinespace[4pt]
+T02\newline FR-02 & Add A then B; add A again; remove B. & Totals: 4/\allowbreak{}40 \ensuremath{\rightarrow} 10/\allowbreak{}100 \ensuremath{\rightarrow} unchanged \ensuremath{\rightarrow} 4/\allowbreak{}40. Duplicate selection rejected; removal releases B funding. \\
+\addlinespace[4pt]
+T03\newline FR-06 & Validate A alone, then A+B with no prior passing A enrollment. & A alone: B missing and 6-credit shortfall. A+B: prerequisite warning for B remains non-blocking; unfunded items are identified. \\
+\addlinespace[4pt]
+T04\newline FR-09, NFR-02 & Allocate 40 to A and 60 to B; try \ensuremath{-}1 or 41 for A, then fund C beyond budget. & Valid total 100 accepted. Negative, over-cost and over-budget changes rejected with no partial updates. \\
+\addlinespace[4pt]
+T05\newline FR-20, NFR-02 & Confirm unfunded plan; fund A+B and confirm; retry; inject failure before commit; run competing edits. & Invalid request creates none; valid request creates exactly two enrollments. Retry creates none extra. Failure rolls back all writes; concurrent result never overspends. \\
+\addlinespace[4pt]
+T06\newline FR-10/\allowbreak{}12 & Office creates/\allowbreak{}edits programme A+B. Assigned lecturer sets A=70 then 80; tries mark 101. & Programme stores selected unique courses. Latest valid mark is 80; invalid mark rejected. Audit records actor/\allowbreak{}time/\allowbreak{}change. \\
+\addlinespace[4pt]
+T07\newline FR-14/\allowbreak{}15 & A=80, B ungraded; then B=50; then correct B=65. & Credits 4,4,10; remaining 6,6,0. Report averages 80,65,72.5; pass rates 100\%,50\%,100\%. Ungraded marks excluded. \\
+\end{longtable}
+\endgroup
+
+For T07 also check an empty report (``no data''), a repeated pass (course counted once), a non-eligible course (no specialization credit), and a corrected pass-to-fail mark (earned credits recomputed). Run the same cases for field and specialization scopes.
+
+
+\Needspace{5\baselineskip}
+\subsection{Quality tests and acceptance}
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3400\linewidth-2\tabcolsep\relax}}
+\caption{Quality and operational checks}\\
+\toprule
+\textbf{Test /\allowbreak{} tool} & \textbf{Setup and stimulus} & \textbf{Pass condition} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Test /\allowbreak{} tool} & \textbf{Setup and stimulus} & \textbf{Pass condition} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+T08 \textbullet{} pytest /\allowbreak{} Playwright\newline NFR-01 & Use no session, S1/\allowbreak{}S2, assigned/\allowbreak{}unassigned lecturers and office account. Attempt cross-student reads/\allowbreak{}writes and non-office reports. & Unauthorized actions expose no protected fields and change no records; authorized equivalents succeed. \\
+\addlinespace[4pt]
+T09 \textbullet{} pytest /\allowbreak{} PostgreSQL\newline NFR-03 & Commit a confirmed plan, mark and audit entries, restart only the application, then reread. & Saved IDs, values and counts remain equal; no re-enrollment on retry. \\
+\addlinespace[4pt]
+T10 \textbullet{} k6\newline NFR-04 & Isolated A05 environment; A04 data/\allowbreak{}load. Warm up 2 minutes, then measure 10 minutes: 90\% normal workflows, 10\% reports. & 95\% normal \ensuremath{\leq}2 s and 95\% report \ensuremath{\leq}10 s, counted separately. No unexpected failed requests. Save script/\allowbreak{}mix, versions, dataset and raw results. \\
+\addlinespace[4pt]
+T11 \textbullet{} operator drill\newline A07 & Back up seeded staging data; restore on a separate clean instance after simulated storage loss. & Restore within 4 hours; newest usable backup \ensuremath{\leq}24 hours old. Verify integrity, counts, representative marks and login/\allowbreak{}confirmation smoke checks. \\
+\addlinespace[4pt]
+T12 \textbullet{} peer review /\allowbreak{} pytest & Review module boundaries; test validation success/\allowbreak{}failure, funding limits, authorization, duplicate confirmation and rollback branches. & No unresolved mismatch between requirements, state transitions and code; all listed branches exercised. \\
+\end{longtable}
+\endgroup
+
+\subsection{Black-box and glass-box coverage}
+Black-box tests use equivalence classes and boundaries: valid/\allowbreak{}invalid actor, empty/\allowbreak{}full plan, exact/\allowbreak{}excess budget, missing/\allowbreak{}complete core courses and below/\allowbreak{}at/\allowbreak{}above pass threshold. Glass-box tests exercise the explicit branches in validation and confirmation and inject failures before transaction commit. Peer walkthroughs compare code and documentation; they do not substitute for execution.
+
+
+\subsection{Evidence and release decision}
+Record test ID, build, dataset, environment, inputs, expected/\allowbreak{}actual result, status, date and defect link. Rerun failures after fixes. Must behavior must pass with no unresolved blocking defect. A missed Should target needs a recorded Product Owner/\allowbreak{}office decision and an updated plan; it must not be silently reported as achieved. All statuses in the traceability matrix remain Planned.
+
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Traceability and consistency}
+F01--F08 are the simulated findings in Appendix B; G1--G3 are the goals in Section 1. Every retained requirement has a source, design element and proposed check below. Sources are proposals until real stakeholder validation occurs.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}}
+\caption{Source \ensuremath{\rightarrow} requirement \ensuremath{\rightarrow} design \ensuremath{\rightarrow} verification}\\
+\toprule
+\textbf{Require\-ment} & \textbf{Source /\allowbreak{} goal} & \textbf{Design element} & \textbf{Planned check} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Require\-ment} & \textbf{Source /\allowbreak{} goal} & \textbf{Design element} & \textbf{Planned check} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+FR-01 & F01 /\allowbreak{} G1 & Planning: Course; Fig. 2 & T01 \\
+\addlinespace[4pt]
+FR-02 & F02 /\allowbreak{} G1 & StudyPlan.add/\allowbreak{}remove; Fig. 4 & T02 \\
+\addlinespace[4pt]
+FR-04 & F01 /\allowbreak{} G1 & StudyPlan \ensuremath{\rightarrow} Specialization & T01 \\
+\addlinespace[4pt]
+FR-06 & F03 /\allowbreak{} G1 & StudyPlan.validate; Figs. 4--5 & T03 \\
+\addlinespace[4pt]
+FR-09 & F02 /\allowbreak{} G1 & StudyPlan.allocate; ADR-002 & T04 \\
+\addlinespace[4pt]
+FR-10 & F05 /\allowbreak{} G2 & Programme; office workflow & T06 \\
+\addlinespace[4pt]
+FR-12 & F04 /\allowbreak{} G2 & Lecturer.grade; Fig. 7 & T06, T08 \\
+\addlinespace[4pt]
+FR-14 & F04 /\allowbreak{} G2 & Enrollment history; \S{}7.5 & T07 \\
+\addlinespace[4pt]
+FR-15 & F06 /\allowbreak{} G2 & Reporting /\allowbreak{} Report; Fig. 6 & T07, T08 \\
+\addlinespace[4pt]
+FR-16 & F01 /\allowbreak{} G1 & Course filtering; Fig. 2 & T01 \\
+\addlinespace[4pt]
+FR-20 & F03 /\allowbreak{} G1 & StudyPlan.confirm; ADR-002 & T05 \\
+\addlinespace[4pt]
+NFR-01 & F07 /\allowbreak{} G3 & Identity + ownership guards & T08 \\
+\addlinespace[4pt]
+NFR-02 & F02/\allowbreak{}F03 /\allowbreak{} G3 & Plan lock + DB constraints & T04, T05 \\
+\addlinespace[4pt]
+NFR-03 & F08 /\allowbreak{} G3 & PostgreSQL persistent volume & T09 \\
+\addlinespace[4pt]
+NFR-04 & F08 /\allowbreak{} A04 & Backend /\allowbreak{} report queries & T10 \\
+\end{longtable}
+\endgroup
+
+All verification entries have status Planned. Operational checks T11/\allowbreak{}T12 support A07 and the ADRs. They are not evidence of an implemented system. Require\-ment IDs keep their original numbers; omitted IDs were merged or moved outside the reduced scope.
+
+
+\subsection{Consistency rules}
+\begin{itemize}
+\item Use the same three roles, 11 FRs, 4 NFRs, units and pilot assumptions in every view.
+\item Change a rule once, then update its requirement, diagram, test fixture and linked decision.
+\item Keep diagrams and generated exports in the repository; figures in this report identify their purpose and notation.
+\item Use academic credits only for study progress and budget units only for course funding.
+\end{itemize}
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Delivery schedule and ownership}
+The coursework deadline is separate from the hypothetical software delivery plan. Dates below are a proposed schedule, not claims that development has happened. Named role owners must be assigned within the team before implementation; each milestone has one accountable role.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}}
+\caption{Coursework milestones}\\
+\toprule
+\textbf{ID /\allowbreak{} date} & \textbf{Deliverable} & \textbf{Depends on} & \textbf{Accountable role} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{ID /\allowbreak{} date} & \textbf{Deliverable} & \textbf{Depends on} & \textbf{Accountable role} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+C1 \textbullet{} 3 Dec 2026 & Review document, resolve source/\allowbreak{}assumption gaps and inspect exports. & Current lab baseline & Document owner \\
+\addlinespace[4pt]
+C2 \textbullet{} 4 Dec 2026 & Final documentation and presentation uploaded by one team member. & C1, slide review & Submission owner \\
+\addlinespace[4pt]
+C3 \textbullet{} 9--10 Dec 2026 & 6-minute presentation + 4-minute Q\&A; all four members present. & C2; assigned slot & Presentation coordinator \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}}
+\caption{Hypothetical pilot roadmap}\\
+\toprule
+\textbf{Milestone /\allowbreak{} date} & \textbf{Reviewable result} & \textbf{Prede\-cessor} & \textbf{Accountable role} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Milestone /\allowbreak{} date} & \textbf{Reviewable result} & \textbf{Prede\-cessor} & \textbf{Accountable role} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+M0 \textbullet{} 11 Dec 2026 & Approved rules, data/\allowbreak{}hosting permissions, roles and acceptance fixtures. & Assumption review & Product Owner \\
+\addlinespace[4pt]
+M1 \textbullet{} 25 Dec 2026 & Identity, catalogue and editable drafts; T01/\allowbreak{}T02/\allowbreak{}T08 evidence. & M0 & Backend lead \\
+\addlinespace[4pt]
+M2 \textbullet{} 8 Jan 2027 & Allocation and atomic confirmation; T03--T05 evidence. & M1 & Backend lead \\
+\addlinespace[4pt]
+M3 \textbullet{} 22 Jan 2027 & Programmes, marks, progress and reports; T06/\allowbreak{}T07/\allowbreak{}T09 evidence. & M2 & Backend lead \\
+\addlinespace[4pt]
+M4 \textbullet{} 5 Feb 2027 & Integrated desktop UI, load/\allowbreak{}recovery tests and release candidate. & M3 & Release owner \\
+\addlinespace[4pt]
+M5 \textbullet{} 12 Feb 2027 & Office acceptance and go/\allowbreak{}no-go for pilot launch. & M4, Must checks pass & Product Owner \\
+\end{longtable}
+\endgroup
+
+M1--M4 use two-week increments; dates spanning holidays assume team availability and must be revised if unavailable. If M0 rules or hosting are not approved, shift dependent dates and defer Should work first; do not remove access or integrity checks. Course submission is documentation only and does not depend on M1--M5.
+
+
+No retrospective effort scores are provided. The sample's team-activity grades are specific to its authors and are not evidence of this team's contributions.
+
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Risks and response strategy}
+Use a context \ensuremath{\rightarrow} identification \ensuremath{\rightarrow} assessment \ensuremath{\rightarrow} response \ensuremath{\rightarrow} review cycle \cite{ref6}. Ratings are initial qualitative judgments: likelihood L=1 unlikely, 2 plausible, 3 likely; impact I=1 local rework, 2 missed milestone/\allowbreak{}service interruption, 3 privacy exposure or incorrect/\allowbreak{}lost academic data. Exposure=L\ensuremath{\times}I; 6--9 high, 3--4 medium, 1--2 low. Product Owner reviews weekly and at each Sprint Review.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2900\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2900\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2900\linewidth-2\tabcolsep\relax}}
+\caption{Risk register and actions}\\
+\toprule
+\textbf{ID /\allowbreak{} rating} & \textbf{Cause \ensuremath{\rightarrow} consequence} & \textbf{Owner /\allowbreak{} prevention} & \textbf{Trigger \ensuremath{\rightarrow} contingency} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{ID /\allowbreak{} rating} & \textbf{Cause \ensuremath{\rightarrow} consequence} & \textbf{Owner /\allowbreak{} prevention} & \textbf{Trigger \ensuremath{\rightarrow} contingency} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+R1\newline L3 I2 = 6 & Unconfirmed academic rules \ensuremath{\rightarrow} rework or incorrect acceptance examples. & Product Owner: validate A03 at M0; keep examples labeled synthetic. & Rules unresolved at M0 \ensuremath{\rightarrow} postpone dependent scope/\allowbreak{}dates and seek office decision. \\
+\addlinespace[4pt]
+R2\newline L2 I3 = 6 & Missing object-level authorization \ensuremath{\rightarrow} disclosure or unauthorized marks. & Backend lead: central guards and T08 before M1 release. & Any cross-account access succeeds \ensuremath{\rightarrow} stop release, restrict affected route, fix and retest. \\
+\addlinespace[4pt]
+R3\newline L2 I3 = 6 & Racing updates /\allowbreak{} incomplete transaction \ensuremath{\rightarrow} overspend or duplicate enrollment. & Backend lead: plan lock, unique keys, rollback tests by M2. & Invariant violation \ensuremath{\rightarrow} suspend writes, reconcile affected records with office, fix/\allowbreak{}retest. \\
+\addlinespace[4pt]
+R4\newline L2 I3 = 6 & Host/\allowbreak{}storage loss or unusable backup \ensuremath{\rightarrow} unavailable/\allowbreak{}lost academic records. & Operator: separate backups, age alert and restore drill before M4. & Backup >24 h old or storage failure \ensuremath{\rightarrow} escalate, create verified backup or execute restore plan. \\
+\addlinespace[4pt]
+R5\newline L2 I2 = 4 & Report queries exceed pilot capacity \ensuremath{\rightarrow} slow editing/\allowbreak{}reporting. & Backend lead: measure T10; inspect query plans by M4. & p95 exceeds target for 10 min \ensuremath{\rightarrow} limit report concurrency, tune indexes, rerun load; defer launch if unresolved. \\
+\addlinespace[4pt]
+R6\newline L2 I2 = 4 & Late integration /\allowbreak{} source gaps \ensuremath{\rightarrow} incomplete coursework or pilot evidence. & Document owner: checklist on 3 Dec; Release owner reviews milestones weekly. & Missing item before C2/\allowbreak{}M4 \ensuremath{\rightarrow} prioritize required content, disclose unresolved assumption, replan pilot. \\
+\end{longtable}
+\endgroup
+
+For each active risk, retain the review date, action status and evidence link. Re-rate after mitigation; do not assume a control has reduced risk before its check passes. Escalate high risks to the Product Owner and the affected office/\allowbreak{}operator role.
+
+
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Maintenance, monitoring and recovery}
+These are proposed operating procedures after pilot approval. The Operator is the accountable on-call role during agreed pilot hours; an incident outside those hours pages the same role, with the Release owner as backup. Confirm staffing before accepting the A07 recovery target.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3400\linewidth-2\tabcolsep\relax}}
+\caption{Recurring maintenance}\\
+\toprule
+\textbf{Task /\allowbreak{} owner} & \textbf{Cadence or trigger} & \textbf{Completion evidence} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Task /\allowbreak{} owner} & \textbf{Cadence or trigger} & \textbf{Completion evidence} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Health /\allowbreak{} Operator & Check HTTP and DB health each minute. Page after 3 failures; also alert on >5\% 5xx for 5 minutes. & Incident record with timeline, diagnosis and recovery check. \\
+\addlinespace[4pt]
+Capacity /\allowbreak{} Backend lead & Weekly disk/\allowbreak{}query review; act above 80\% disk use or NFR-04 breach for 10 minutes. & Capacity/\allowbreak{}query report, remediation and repeated T10 if load changes. \\
+\addlinespace[4pt]
+Updates /\allowbreak{} Release owner & Dependency review monthly; assess critical security advisories within 1 working day. & Staging checks, pinned versions and release/\allowbreak{}rollback record. \\
+\addlinespace[4pt]
+Credentials /\allowbreak{} Operator & Rotate service credentials every 90 days or immediately after suspected exposure. & Rotation record and access smoke check; no secrets in logs. \\
+\addlinespace[4pt]
+Backup /\allowbreak{} Operator & Daily encrypted backup; retain 7 daily + 4 weekly copies off-host. Alert when latest success is older than 24 hours. & Checksum, backup time, location and job status; restricted access. \\
+\addlinespace[4pt]
+Restore drill /\allowbreak{} Operator & Monthly and after storage/\allowbreak{}migration changes. Restore into isolated staging. & T11 report: elapsed time, integrity counts and application checks. \\
+\addlinespace[4pt]
+Academic rules /\allowbreak{} Product Owner & Before each planning cycle and whenever the office changes a rule. & Approved rule version plus updated requirements, diagrams and fixtures. \\
+\end{longtable}
+\endgroup
+
+\subsection{Incident and recovery procedure}
+Operator acknowledges the alert within 30 minutes as a proposed staffing target, records its scope, and disables unsafe writes. Notify the office for academic-data impact; escalate to the Release owner if not stabilized in 30 minutes. For bad releases use image rollback. For storage loss provision a clean instance, restore the latest verified backup, validate counts/\allowbreak{}marks/\allowbreak{}constraints and run smoke tests. Office approves reopening writes and reconciliation of any lost interval.
+
+
+A07 permits up to 24 hours of loss after disk failure and targets restoration within 4 hours; neither is an observed achievement. A failed restore drill blocks launch. Keep incident/\allowbreak{}test evidence with restricted access; agree personal-data retention and deletion with the university before processing real records.
+
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\bibitem{ref1} InnoSoftwareArchitectureTeam. InPlan architecture labs, baseline e3350b4, 3 December 2026. Project source and reduced requirements.
+\url{https://github.com/InnoSoftwareArchitectureTeam/main/tree/e3350b4667cf3b878c2795c7a6f4bf4b4487a84d}.
+\bibitem{ref2} G. B. Imbugwa, A. Nouralla, Y. Kim. Building the Final Software Architecture Document, 26 November 2026. Course guidance.
+\url{https://moodle.innopolis.university/mod/resource/view.php?id=152625}.
+\bibitem{ref3} K. Schwaber and J. Sutherland. The Scrum Guide, November 2020. Sections on accountabilities, events and artifacts.
+\url{https://drive.google.com/file/d/1jWeLbegvTP-cHNotmto2tx4bhxrGMC9h/view}.
+\bibitem{ref4} J. Rockwood. Choose Your Weapon Wisely. Course-provided methodology comparison, printed pp. 23--33 and Appendix A; Lab 5 contains the provisional tally.
+\url{https://moodle.innopolis.university/mod/resource/view.php?id=152637}.
+\bibitem{ref5} Toby W, National Cyber Security Centre. Drawing good architecture diagrams, 13 May 2020. Guidance on complementary views, labels and concise explanations.
+\url{https://drive.google.com/file/d/19kiWO9e7ScMpC4vFYFu0S5TcDlfGZMww/view}.
+\bibitem{ref6} Infrastructure Risk Group. Short Guide to the Risk Management Process, undated course copy. Context, assessment, response and monitoring.
+\url{https://drive.google.com/file/d/1Y8O9xTN95w3HszOnM5vD8oKe0TQGtKl6/view}.
+\bibitem{ref7} G. Popov, T. Usmanov, R. Aminov. Safe Crossing System Documentation, 5 November 2025, annotated PDF supplied by the user. Structural reference only; its project claims and grades are not reused.
+\bibitem{ref8} Gerald Imbugwa. Course announcements: submission (16 November 2026), presentation format (2 November 2026), and no prototype requirement (27 November 2026).
+\url{https://t.me/c/4491311824/334}.
+\bibitem{ref9} Software Architecture course. Final Projects assignment, 2026 course copy. Context, requirements, architecture, risks and document quality.
+\url{https://moodle.innopolis.university/mod/resource/view.php?id=159924}.
+\end{thebibliography}
+\clearpage
+\singlespacing
+\clearpage
+\appendix
+\titleformat{\section}{\centering\normalfont\LARGE}{Appendix \Alph{section}}{1em}{}
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Baseline scope and source reconciliation}
+\subsection{Available project description}
+InPlan is a proposed system for individual study planning. Students browse available courses, select a specialization, build a study plan, allocate a course budget and track academic results. Lecturers assign and correct marks for their courses. The academic office maintains model study programmes and receives academic-performance reports by field or specialization.
+
+
+This description is reconstructed from the team's pre-simplification repository requirements and the reduced baseline \cite{ref1}. It is not a transcript of an instructor brief. The instructor-issued original must be attached or checked when available; the document cannot establish that source independently.
+
+
+\subsection{Changes and bounded decisions}
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.7000\linewidth-2\tabcolsep\relax}}
+\caption{Scope reconciliation}\\
+\toprule
+\textbf{Item} & \textbf{Treatment in this report} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{Item} & \textbf{Treatment in this report} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Core academic workflows & Retained as the 11 FRs, including explicit confirmation. Related read/\allowbreak{}edit operations are grouped without dropping their acceptance cases. \\
+\addlinespace[4pt]
+Additional UI features & Comparison, recommendations and a separate dashboard excluded; course filtering retained as Should. \\
+\addlinespace[4pt]
+Quality scope & Four essential NFRs retained. Browser support is a pilot constraint; module boundaries, audit and backups are design/\allowbreak{}operating decisions. \\
+\addlinespace[4pt]
+University-specific rules & Not invented as facts. A03 lists unresolved policy; test values are synthetic. \\
+\addlinespace[4pt]
+Team history and implementation & No team grades, real interview transcripts, implemented features or passing application tests are fabricated. \\
+\addlinespace[4pt]
+Evidence before deployment & Office validation, staffing, hosting, capacity measurement and all planned checks remain required before a real pilot. \\
+\end{longtable}
+\endgroup
+
+\subsection{Treatment of the supplied example}
+The report follows the sample's title/\allowbreak{}contents structure, model and methodology comparison, quality discussion, diagram section, implementation/\allowbreak{}test plan, references and appendices. It addresses the sample's comments by labeling assumptions, explaining numbers, checking diagram transitions and avoiding unsupported claims that a method or technology guarantees quality.
+
+
+The course guidance \cite{ref2} additionally requires schedule, risks, maintenance, physical deployment and traceability. These are included explicitly rather than assuming the 2025 example is a complete template for the 2026 course.
+
+
+\clearpage
+\singlespacing
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Mock elicitation records}
+SIMULATED MATERIAL --- prepared 3 December 2026 for architecture analysis. The quoted lines below are invented role prompts, not statements by real participants. No meeting, participant identity or stakeholder approval is claimed. Each record combines an observation with a proposed finding; real validation must follow the procedure in Section 4.
+
+
+\begingroup
+\small\setstretch{1.05}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1900\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3100\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep\relax}}
+\caption{Mock records, all dated 3 December 2026}\\
+\toprule
+\textbf{ID /\allowbreak{} role} & \textbf{Simulated observation} & \textbf{Proposed finding} & \textbf{Require\-ment} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape Table \thetable\ (continued)}\\
+\toprule
+\textbf{ID /\allowbreak{} role} & \textbf{Simulated observation} & \textbf{Proposed finding} & \textbf{Require\-ment} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+F01 \textbullet{} student\newline Q1/\allowbreak{}Q6 & ``I need course details, the core list and a way to narrow the list.'' & Catalogue/\allowbreak{}selection and filtering proposal. & FR-01/\allowbreak{}04/\allowbreak{}16 \\
+\addlinespace[4pt]
+F02 \textbullet{} student + office\newline Q3/\allowbreak{}Q6 & ``Study credits and the amount I can spend are different. Removing a draft course should free its allocation.'' & Separate units; validate totals and budget atomically. & FR-02/\allowbreak{}09, NFR-02 \\
+\addlinespace[4pt]
+F03 \textbullet{} student + office\newline Q4/\allowbreak{}Q5/\allowbreak{}Q6 & ``Show incomplete plans, but enroll me only after I explicitly confirm a valid funded plan.'' & Draft errors; explicit guarded confirmation; read-only confirmed pilot plan. & FR-06/\allowbreak{}20 \\
+\addlinespace[4pt]
+F04 \textbullet{} lecturer + student\newline Q7 & ``Only my course lecturer changes a mark. A correction must update progress.'' & Assigned-course authorization and recomputed personal results. & FR-12/\allowbreak{}14 \\
+\addlinespace[4pt]
+F05 \textbullet{} office\newline Q8 & ``We need reusable model programme course lists.'' & Create/\allowbreak{}edit programmes; comparison deferred from release. & FR-10 \\
+\addlinespace[4pt]
+F06 \textbullet{} office\newline Q2/\allowbreak{}Q8 & ``Reports need field/\allowbreak{}specialization scope, counts and mark summaries.'' & Hand-calculated scope and statistics; no-data case explicit. & FR-15 \\
+\addlinespace[4pt]
+F07 \textbullet{} student + operator\newline Q10 & ``A student must not read another student's marks or change their plan.'' & Authenticated role + object-level authorization. & NFR-01 \\
+\addlinespace[4pt]
+F08 \textbullet{} operator + office\newline Q9/\allowbreak{}Q10 & ``We must keep committed records after restart and agree a measurable pilot workload.'' & Persistent storage; propose A04/\allowbreak{}A05 load and A07 recovery for review. & NFR-03/\allowbreak{}04 \\
+\end{longtable}
+\endgroup
+
+Validation status for every row: mock-only; compare with the available project baseline and acceptance examples, then ask actual stakeholders to confirm or revise. The Product Owner records resulting changes and source evidence. A04 workload and A03 academic policy remain assumptions rather than facts inferred from these fictional records.
+
+
+\clearpage
+\singlespacing
+\Needspace{10\baselineskip}
+\vspace{16pt}
+\section{Architecture decision records}
+\subsection{ADR-001 --- One modular backend}
+Status: Proposed. Context: the pilot has three roles, tightly related academic workflows and a small delivery team; independent service deployment is not required (core functional requirements and NFR-01).
+
+
+Decision: one backend, with identity, planning and reporting modules. Browser requests use HTTPS/\allowbreak{}JSON; modules call each other internally. Alternatives: microservices provide independent deployment but add network and operational work; an unstructured monolith reduces initial boundaries but makes rules harder to isolate.
+
+
+Consequences: one deployment and local integration are simple. A backend failure affects every workflow; modules cannot be scaled independently. Peer review checks boundaries (T12); performance is measured by T10, not guaranteed by the choice.
+
+
+\subsection{ADR-002 --- PostgreSQL and atomic academic changes}
+Status: Proposed. Context: allocations, enrollments, marks and reports share related data; partial saves or racing confirmation would violate NFR-02/\allowbreak{}03 (FR-09/\allowbreak{}15/\allowbreak{}20).
+
+
+Decision: one PostgreSQL database. Lock the active plan during allocation/\allowbreak{}confirmation, validate inside the transaction, enforce unique student/\allowbreak{}course/\allowbreak{}semester enrollment and write academic changes with their audit entries. Preserve records on a persistent volume; keep separate verified backups.
+
+
+Alternatives: document storage could represent individual plans but needs additional relationship/\allowbreak{}integrity handling; separate databases complicate atomic changes across records. Consequences: SQL and transactions simplify consistency, but database failure affects the whole system. Migrations, reports and recovery need testing (T04/\allowbreak{}T05/\allowbreak{}T09/\allowbreak{}T10/\allowbreak{}T11).
+
+
+\subsection{Decision review triggers}
+Revisit ADR-001 if measured load requires independent scaling or organizational ownership changes. Revisit ADR-002 if multiple active plans share budgets or historical reporting rules change. Each revision must update the related requirement, diagram, verification and operating procedure.
+
+
+\end{document}

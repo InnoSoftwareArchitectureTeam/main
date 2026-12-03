@@ -19,6 +19,7 @@ class Student {
 }
 class Lecturer {
   -employeeId : String
+  -assignedCourses : Set<Course>
   +grade(in record : Enrollment, in mark : Decimal) : void
 }
 class Office {
@@ -40,6 +41,8 @@ class Course {
   -field : String
   -cost : Decimal
   -credits : Integer
+  -prerequisites : Set<Course>
+  -offeredSemesters : Set<String>
   +isAvailable(in semester : String) : Boolean
   +getCost() : Decimal
   +getCredits() : Integer
@@ -47,6 +50,7 @@ class Course {
 class Specialization {
   -requiredCredits : Integer
   -coreCourses : Set<Course>
+  -eligibleCourses : Set<Course>
   +check(in courses : Set<Course>, in credits : Integer) : Boolean
 }
 class Programme {
