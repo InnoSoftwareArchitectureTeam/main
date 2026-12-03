@@ -20,6 +20,6 @@
 - Enrollment stores credit/cost and specialization snapshots, plus one final mark. Authorized lecturers may correct it. Count each passed eligible course once for progress; completion also requires all core courses. Report only recorded marks in mark statistics.
 - NFR-01 access checks apply to every operation. Budget units, pass thresholds, and amendment rules still need confirmation.
 
-The diagram shows key methods, not every screen operation. Catalogue filtering, programme comparison, and report calculations use these same records. Separate validator, budget, mark, and progress-result classes are unnecessary here.
+The diagram shows key methods, not every screen operation. Catalogue filtering and report calculations use these same records. Separate validator, budget, mark, and progress-result classes are unnecessary here.
 
 [Source](class-diagram.puml) · [PDF](class-diagram.pdf) · [Requirements](../lab3/task3.md)
