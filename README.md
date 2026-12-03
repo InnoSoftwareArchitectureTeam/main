@@ -17,8 +17,16 @@ Students build study plans and track progress; lecturers assign marks; the acade
 
 Sources sit beside diagram exports. PlantUML 1.2026.10 and Java 17 render the UML; `!pragma layout smetana` avoids a separate Graphviz installation. Lab 9 includes editable draw.io XML.
 
-Final document: [PDF](final/InPlan_Architecture_Document.pdf) · [editable DOCX](final/InPlan_Architecture_Document.docx). It follows the supplied Safe Crossing example and the 2026 course guidance, with 11 FRs, 4 NFRs, traceability, mock elicitation, deployment, tests, schedule, risks, and maintenance. All implementation checks are planned; pilot figures are assumptions. Appendix A explicitly identifies the missing original instructor brief and reconstructs the available baseline from this repository. Confirm that source before submission. A prototype is not required; documentation and slides are due 4 December 2026. Slides are not included here.
+Final document: [PDF](final/InPlan_Architecture_Document.pdf) · [LaTeX source](final/InPlan_Architecture_Document.tex) · [Overleaf source bundle](final/InPlan_LaTeX_Source.zip). It follows the supplied Safe Crossing example and the 2026 course guidance, with 11 FRs, 4 NFRs, traceability, mock elicitation, deployment, tests, schedule, risks, and maintenance. All implementation checks are planned; pilot figures are assumptions. Appendix A explicitly identifies the missing original instructor brief and reconstructs the available baseline from this repository. Confirm that source before submission. A prototype is not required; documentation and slides are due 4 December 2026. Slides are not included here.
 
-To rebuild the document, install [final/requirements.txt](final/requirements.txt) into a Python virtual environment and run `python final/build_report.py` from the repository root. [final/content.json](final/content.json) holds the editable report text; figures use the adjacent lab sources/exports and [deployment SVG](final/assets/deployment.svg). PDF page 11 is landscape A3 so the class diagram remains readable.
+The document is typeset in LaTeX with Latin Modern, centered Roman-numbered sections, automatic contents, and vector diagrams, following the supplied example. All pages are A4; the class diagram uses landscape orientation.
+
+To compile the standalone source bundle, upload `InPlan_LaTeX_Source.zip` to Overleaf and select pdfLaTeX, or install Tectonic and run from `final/`:
+
+```sh
+tectonic InPlan_Architecture_Document.tex
+```
+
+To regenerate the LaTeX source and figure bundle, install [final/requirements.txt](final/requirements.txt) into a Python virtual environment and run `python final/build_report.py` from the repository root. Add `--tectonic /path/to/tectonic` to compile the PDF as well. [final/content.json](final/content.json) holds the editable report text; figures use the adjacent lab sources/exports and [deployment SVG](final/assets/deployment.svg). Direct edits to the `.tex` file are also supported, but regeneration from JSON overwrites them.
 
 [Course](https://moodle.innopolis.university/course/view.php?id=3704) · [Document guidance](https://moodle.innopolis.university/mod/resource/view.php?id=152625) · [Submission](https://t.me/c/4491311824/334) · [Prototype clarification](https://t.me/c/4491311824/340)
