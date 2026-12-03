@@ -1,0 +1,1549 @@
+{
+  "title": "InPlan — Software Architecture Document",
+  "authors": [
+    "Ivan Filatov",
+    "Amir Gabdullin",
+    "Andrey Novikov",
+    "Albert Arseglov"
+  ],
+  "date": "3 December 2026",
+  "pages": [
+    {
+      "title": "InPlan",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Software Architecture Document"
+        },
+        {
+          "type": "p",
+          "text": "Individual study planning and academic records"
+        },
+        {
+          "type": "p",
+          "text": "Ivan Filatov\nAmir Gabdullin\nAndrey Novikov\nAlbert Arseglov"
+        },
+        {
+          "type": "p",
+          "text": "InnoSoftwareArchitectureTeam\nInnopolis University\n[F26] Software Architecture"
+        },
+        {
+          "type": "p",
+          "text": "3 December 2026 • Version 1.0"
+        },
+        {
+          "type": "p",
+          "text": "Proposed design and verification plan"
+        }
+      ],
+      "kind": "cover"
+    },
+    {
+      "title": "Contents",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "This report follows the supplied Safe Crossing example: project context, development approach, requirements, quality attributes, diagrams, implementation, references and appendices. Schedule, risk and maintenance sections address the 2026 course guidance [2]."
+        },
+        {
+          "type": "toc"
+        }
+      ],
+      "kind": "contents"
+    },
+    {
+      "title": "1. Introduction and business context",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "InPlan helps students assemble individual study plans, allocate a course budget and follow academic progress. Lecturers record marks; the academic office maintains model programmes and requests performance reports. The intended benefit is one consistent view of planned study, funding and earned results, reducing conflicting manual calculations."
+        },
+        {
+          "type": "h",
+          "text": "1.1 Baseline and provenance"
+        },
+        {
+          "type": "p",
+          "text": "The available project brief is reconstructed from the team repository [1]: students choose courses and a specialization, allocate a budget, and track progress; staff maintain programmes, marks and reports. The original instructor-issued project-selection text was not supplied. This reconstruction is not presented as a verbatim original brief. A later source check must reconcile it with that brief."
+        },
+        {
+          "type": "p",
+          "text": "The report uses the reduced baseline of 11 functional and 4 non-functional requirements. Programme comparison, recommendations, a separate dashboard, mobile-specific UI and offline use are excluded. Explicit confirmation and transaction rules make the selected scope concrete; they are design decisions, not claims about university regulations."
+        },
+        {
+          "type": "table",
+          "caption": "Table 1. Stakeholders and proposed value",
+          "headers": [
+            "Stakeholder",
+            "Need / value",
+            "Success evidence"
+          ],
+          "rows": [
+            [
+              "Student",
+              "Build a feasible plan and understand personal results.",
+              "T01–T05: correct totals, clear errors and explicit confirmation."
+            ],
+            [
+              "Lecturer",
+              "Enter and correct marks for assigned courses.",
+              "T06 and T08: correct results and denied unauthorized changes."
+            ],
+            [
+              "Academic office",
+              "Maintain programmes and compare academic outcomes.",
+              "T06–T07: saved programmes and reproducible reports."
+            ],
+            [
+              "University operator",
+              "Recover records and run the pilot safely.",
+              "T09 and T11: restart and restore checks."
+            ]
+          ],
+          "widths": [
+            0.2,
+            0.42,
+            0.38
+          ]
+        },
+        {
+          "type": "h",
+          "text": "1.2 Business goals"
+        },
+        {
+          "type": "p",
+          "text": "G1: make plan approval understandable and reproducible (FR-01/02/04/06/09/20). G2: provide a consistent academic record and reporting basis (FR-10/12/14/15). G3: prevent unauthorized access and partial academic updates (NFR-01/02/03). No measured business improvement or deployed service is claimed."
+        }
+      ]
+    },
+    {
+      "title": "2. Scope, constraints and assumptions",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The pilot covers one university and one planning cycle. Eligibility is limited to provisioned students, assigned lecturers and academic-office accounts. It uses online desktop browsers. No external student-information system, payment provider or identity federation is assumed; catalogue and account data are provisioned by authorized administrators."
+        },
+        {
+          "type": "table",
+          "caption": "Table 2. Boundaries and assumption register",
+          "headers": [
+            "ID / status",
+            "Decision or limit",
+            "Source / resolution"
+          ],
+          "rows": [
+            [
+              "C01 • course",
+              "Submit final documentation and slides by 4 December 2026; prototype not required.",
+              "Course announcements [8]. These are coursework dates, not a software launch date."
+            ],
+            [
+              "A01 • proposed",
+              "One university; English UI/documentation; Europe/Moscow for display, UTC for stored timestamps.",
+              "Pilot simplification. Product Owner confirms with office before implementation."
+            ],
+            [
+              "A02 • proposed",
+              "One active plan per student for the pilot cycle. Confirmed plans are read-only; enrollments persist independently.",
+              "Lab 6 design [1]. Future cycle rollover/amendments require a separate policy."
+            ],
+            [
+              "A03 • unresolved",
+              "Budget unit, grading scale, pass threshold and eligibility rules. Credits and budget are different units.",
+              "Lab 2 Q3–5. Office must approve before real academic data is used."
+            ],
+            [
+              "A04 • proposed",
+              "20 concurrent users, 100 courses, 1,000 enrollments; 10-minute load, 90% normal operations / 10% reports.",
+              "Lab 3 test assumptions [1]; a reproducible baseline, not a capacity promise."
+            ],
+            [
+              "A05 • proposed",
+              "One Linux host, 2 vCPU / 4 GiB RAM / 40 GiB disk; separate backup host and isolated staging instance.",
+              "Initial test environment; measure and revise after T10/T11. Infrastructure budget is unconfirmed."
+            ],
+            [
+              "A06 • proposed",
+              "One backend and PostgreSQL; Chromium and Firefox desktop workflows.",
+              "ADR-001/002. Record actual versions in test evidence; no offline mode."
+            ],
+            [
+              "A07 • proposed",
+              "Daily backup; 7 daily and 4 weekly copies. Restore within 4 hours; at most 24 hours of data loss after storage failure.",
+              "Pilot recovery trade-off; operator and office must approve before launch."
+            ]
+          ],
+          "widths": [
+            0.19,
+            0.48,
+            0.33
+          ]
+        },
+        {
+          "type": "p",
+          "text": "No numeric staffing or financial budget is assumed. The four named authors are the course team; operational roles in this report are proposed accountabilities, not evidence that these duties have already been assigned."
+        }
+      ]
+    },
+    {
+      "title": "3. Development model and methodology",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Use iterative, incremental development with Scrum [3]. Academic rules remain uncertain, while catalogue, planning and reporting can be reviewed in small increments. A single backend keeps integration manageable for the four-person team. This is a proposed process, not a history of completed Sprints."
+        },
+        {
+          "type": "table",
+          "caption": "Table 3. Alternatives considered",
+          "headers": [
+            "Approach",
+            "Fit for InPlan"
+          ],
+          "rows": [
+            [
+              "Waterfall",
+              "Clear stage outputs, but unconfirmed academic rules would make a fixed early baseline expensive to revise."
+            ],
+            [
+              "Iterative / incremental • chosen",
+              "Review a usable slice, correct rules and update linked artifacts before the next slice."
+            ],
+            [
+              "Spiral",
+              "Explicit risk analysis is useful, but a full risk-driven cycle adds overhead to this bounded pilot."
+            ],
+            [
+              "Scrum • chosen",
+              "Fixed review rhythm and an ordered backlog suit uncertain requirements and a small team."
+            ],
+            [
+              "XP practices / RUP",
+              "Use small automated tests and peer review from XP. RUP offers more formal artifacts than this pilot currently needs."
+            ]
+          ],
+          "widths": [
+            0.3,
+            0.7
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The Lab 5 Rockwood exercise gives XP and Scrum equal provisional scores (24 each); it supports a trade-off, not an objective proof that Scrum is uniquely best [4]. Team experience was not measured, so peer review and short increments remain necessary."
+        },
+        {
+          "type": "h",
+          "text": "3.1 Working agreement"
+        },
+        {
+          "type": "p",
+          "text": "Proposed accountabilities: Product Owner prioritizes scope with the office; Scrum Master facilitates the process; Developers implement, test and document. Use two-week Sprints, Sprint Planning, a 15-minute Daily Scrum, Sprint Review and Retrospective. Maintain Product/Sprint Goals and their backlogs. Roles can be combined in this small team."
+        },
+        {
+          "type": "table",
+          "caption": "Table 4. Lifecycle outputs and review gates",
+          "headers": [
+            "Stage",
+            "Output and exit condition",
+            "Reviewer / feedback"
+          ],
+          "rows": [
+            [
+              "Clarify",
+              "Sourced requirement, priority and normal/failure acceptance examples.",
+              "Product Owner; unresolved rules enter the assumption register."
+            ],
+            [
+              "Design",
+              "Updated diagrams, interfaces and decision rationale.",
+              "Peer reviewer; inconsistent views return to design."
+            ],
+            [
+              "Implement / test",
+              "Integrated change and recorded verification evidence.",
+              "Peer reviewer and QA role; failures return to backlog."
+            ],
+            [
+              "Release / operate",
+              "Approved release, rollback and tested recovery plan.",
+              "Release owner and office representative; incidents create backlog items."
+            ]
+          ],
+          "widths": [
+            0.19,
+            0.48,
+            0.33
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Done means reviewed, tested, integrated and documented, with affected IDs and diagrams updated. A change request records its reason, affected requirements, effort and risk; the Product Owner reorders the backlog and records any priority override."
+        }
+      ]
+    },
+    {
+      "title": "4. Requirements gathering",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The elicitation plan uses semi-structured interviews with students, lecturers and the academic office, a walkthrough of draft/confirmation scenarios, and review of existing project notes. Each role is included because it owns a different academic action. No real interviews are claimed: Appendix B contains explicitly simulated records dated when this document was prepared."
+        },
+        {
+          "type": "table",
+          "caption": "Table 5. Questions and intended evidence",
+          "headers": [
+            "Lab 2 questions",
+            "Method / participant",
+            "Finding IDs"
+          ],
+          "rows": [
+            [
+              "Q1–2: problems and success",
+              "Student and office interview; define value and observable outcomes.",
+              "F01, F06"
+            ],
+            [
+              "Q3–5: limits and eligibility",
+              "Office rule walkthrough; separate study credits, budget and plan states.",
+              "F02, F03, F08"
+            ],
+            [
+              "Q6: selection, allocation, confirmation",
+              "Student scenario walkthrough with valid and invalid plans.",
+              "F01, F02, F03"
+            ],
+            [
+              "Q7: marks",
+              "Lecturer interview; check assignment and correction rules.",
+              "F04"
+            ],
+            [
+              "Q8: programmes / reports",
+              "Office interview with a small hand-calculated report.",
+              "F05, F06"
+            ],
+            [
+              "Q9–10: load, access and recovery",
+              "Operator and office review of proposed test conditions.",
+              "F07, F08"
+            ]
+          ],
+          "widths": [
+            0.28,
+            0.51,
+            0.21
+          ]
+        },
+        {
+          "type": "h",
+          "text": "4.1 Validation procedure"
+        },
+        {
+          "type": "p",
+          "text": "For each mock finding, compare the proposed behavior with the baseline and existing diagrams; define one normal and one boundary/failure example where relevant. Check credit and budget units separately. The traceability matrix in Section 10 links each retained requirement to a source, design element and planned verification."
+        },
+        {
+          "type": "p",
+          "text": "Real validation remains a pre-implementation activity: the Product Owner obtains office agreement on A01–A07 and records the source/date of each answer. A rejected assumption changes the requirement, affected diagrams, tests and schedule together. Simulated agreement must not be presented as stakeholder approval."
+        },
+        {
+          "type": "h",
+          "text": "4.2 Prioritization"
+        },
+        {
+          "type": "p",
+          "text": "MoSCoW: Must items provide core workflows and protect records; Should items add useful filtering and response-time targets; no Could feature is selected. Won’t items are programme comparison, recommendations, a separate dashboard, mobile-specific UI and offline use. The Product Owner resolves conflicts with the office and records the reason for an override. Reduced requirement IDs are retained to avoid reusing old identifiers."
+        }
+      ]
+    },
+    {
+      "title": "5. Functional requirements",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The following 11 requirements define the reduced release scope. Their sources and design links are in Section 10. Normal and failure cases are expanded in Section 9; the final column identifies their acceptance checks."
+        },
+        {
+          "type": "table",
+          "caption": "Table 6. Prioritized functional requirements",
+          "headers": [
+            "ID",
+            "Required behavior",
+            "Priority",
+            "Acceptance"
+          ],
+          "rows": [
+            [
+              "FR-01",
+              "Students browse courses with prerequisites, credits, field, and cost.",
+              "Must",
+              "T01: correct course details."
+            ],
+            [
+              "FR-02",
+              "Students add/remove draft courses; credit and cost totals update.",
+              "Must",
+              "T02: add/remove once; totals update."
+            ],
+            [
+              "FR-04",
+              "Students choose a specialization and see its core courses.",
+              "Must",
+              "T01: selected specialization and core list."
+            ],
+            [
+              "FR-06",
+              "Plan validation shows missing core courses, credit shortfalls, and prerequisite warnings.",
+              "Must",
+              "T03: errors and prerequisite warning."
+            ],
+            [
+              "FR-09",
+              "Students allocate course funding within course costs and their budget.",
+              "Must",
+              "T04: limits accepted; excess rejected."
+            ],
+            [
+              "FR-10",
+              "The academic office creates/edits model programmes with course lists.",
+              "Must",
+              "T06: saved course list, no duplicates."
+            ],
+            [
+              "FR-12",
+              "Assigned lecturers record or correct course marks.",
+              "Must",
+              "T06: assigned lecturer changes valid mark."
+            ],
+            [
+              "FR-14",
+              "Students view their academic record: marks, specialization progress, and remaining credits.",
+              "Must",
+              "T07: marks, earned/remaining credits agree."
+            ],
+            [
+              "FR-15",
+              "The academic office generates performance reports by field or specialization.",
+              "Must",
+              "T07: scoped report matches fixture."
+            ],
+            [
+              "FR-16",
+              "Students filter courses by field, credits, and specialization.",
+              "Should",
+              "T01: exact matching course subset."
+            ],
+            [
+              "FR-20",
+              "Students explicitly confirm valid plans to create enrollments once. Invalid confirmation changes nothing.",
+              "Must",
+              "T05: valid explicit confirmation only, once."
+            ]
+          ],
+          "widths": [
+            0.12,
+            0.48,
+            0.12,
+            0.28
+          ]
+        },
+        {
+          "type": "p",
+          "text": "“Edit a draft” means adding or removing courses, not changing a confirmed academic record. “Maintain programmes” means creating a named programme and changing its course list. Academic credits measure study load; course funding uses a separate decimal budget unit."
+        },
+        {
+          "type": "p",
+          "text": "FR-20 requires explicit student confirmation. Draft validation does not enroll anyone. A failing confirmation leaves the draft and enrollment set unchanged. Prerequisite problems are warnings under the current scope; they are not silently upgraded to mandatory blocks."
+        }
+      ]
+    },
+    {
+      "title": "6. Quality attributes and verification conditions",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Four non-functional requirements cover the essential quality concerns. The targets below are proposed acceptance conditions. None has been measured on an implemented system."
+        },
+        {
+          "type": "table",
+          "caption": "Table 7. Quality scenarios",
+          "headers": [
+            "ID / priority",
+            "Stimulus and environment",
+            "Required response / measure",
+            "Verification"
+          ],
+          "rows": [
+            [
+              "NFR-01\nMust",
+              "Unauthenticated or wrong-role request in staging. Students access own records; lecturers assigned courses; office manages programmes/reports.",
+              "Deny unauthorized reads/writes; no protected data returned and no record change.",
+              "T08: API and browser checks using each role and cross-student identifiers."
+            ],
+            [
+              "NFR-02\nMust",
+              "Invalid input, concurrent allocations, duplicate confirmation or failure before commit in staging.",
+              "Reject invalid changes. Commit all related valid updates or none; no overspend or duplicate enrollment.",
+              "T04/T05: two concurrent sessions, database constraints and injected transaction failure."
+            ],
+            [
+              "NFR-03\nMust",
+              "Application process restarts after committing a plan or mark, with storage intact.",
+              "Committed data and audit entries are unchanged after restart.",
+              "T09: compare stored records before and after restart."
+            ],
+            [
+              "NFR-04\nShould",
+              "A04 workload in isolated A05 staging, including valid authenticated actions and reports.",
+              "At least 95% of normal requests ≤2 s; at least 95% of report requests ≤10 s.",
+              "T10: k6, separate timing distributions; report failed requests, versions and dataset."
+            ]
+          ],
+          "widths": [
+            0.14,
+            0.32,
+            0.32,
+            0.22
+          ]
+        },
+        {
+          "type": "h",
+          "text": "6.1 Why these targets"
+        },
+        {
+          "type": "p",
+          "text": "The 2-second / 10-second limits are inherited design targets from Lab 3. Normal editing should feel responsive; reports may aggregate more records. The 20-user dataset is a deliberately small pilot assumption, not an estimate of university demand. Measure it before capacity commitments. Slow or incorrect responses cannot be hidden by timing rejected requests as successes."
+        },
+        {
+          "type": "p",
+          "text": "NFR-03 covers an application restart, not disk loss. Disaster recovery is the separate A07 operational plan in Section 13. Browser compatibility is constrained to recorded Chromium and Firefox versions. Module separation and auditing remain architectural choices, rather than extra top-level NFRs."
+        }
+      ]
+    },
+    {
+      "title": "7. Architecture: components and data",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Use one modular backend and one relational database. Identity, planning and reporting are internal modules, not independent network services. This keeps transactions local and deployment small; the cost is shared failure and scaling boundaries (Appendix C). The diagrams use explicit labels and complementary views, following [5]."
+        },
+        {
+          "type": "figure",
+          "src": "../lab9/architecture-map.svg",
+          "caption": "Figure 1. Component overview. Rectangles are components; arrows show request direction. Responses use the same connection.",
+          "height": 150
+        },
+        {
+          "type": "table",
+          "caption": "Table 8. Module responsibilities and data ownership",
+          "headers": [
+            "Module",
+            "Owns / maintains",
+            "Interface and exchanged data"
+          ],
+          "rows": [
+            [
+              "Identity",
+              "User identities, roles, lecturer-course assignments and sessions.",
+              "Every request resolves actor/role before record access. Password/session details are internal."
+            ],
+            [
+              "Planning",
+              "Courses, specializations, programmes, plans, allocations, enrollments and marks.",
+              "Browser HTTPS/JSON commands return course lists, totals, validation results or saved-record IDs."
+            ],
+            [
+              "Reporting",
+              "Report scope and generated result; reads academic records.",
+              "Office report request returns counts, averages and pass rate or a retryable failure. It does not update marks."
+            ]
+          ],
+          "widths": [
+            0.18,
+            0.42,
+            0.4
+          ]
+        },
+        {
+          "type": "p",
+          "text": "PostgreSQL stores the persistent records. Academic mutations also append an audit record (actor, UTC time, action, record ID and before/after values) in the same transaction. The office may read permitted reports; operators monitor technical status without routinely exposing student marks."
+        },
+        {
+          "type": "p",
+          "text": "Illustrative API operations: GET /courses, PUT /plans/{id}, POST /plans/{id}/validate, POST /plans/{id}/confirm, PUT /enrollments/{id}/mark, POST /reports. These are proposed contracts, not implemented endpoints. Identity checks apply to reads as well as writes; the database is never accessed directly from the browser."
+        }
+      ]
+    },
+    {
+      "title": "7.1 Context and use cases",
+      "blocks": [
+        {
+          "type": "figure",
+          "src": "../lab4/use-cases.svg",
+          "caption": "Figure 2. InPlan use-case view: three actors, two components and ten use cases.",
+          "height": 490
+        },
+        {
+          "type": "p",
+          "text": "Students browse/filter courses, manage plans and view personal results. Lecturers record marks only for assigned courses. The academic office maintains programmes and produces reports. “Manage plan” includes validation; filtering extends browsing; the specialization report specializes the general report."
+        },
+        {
+          "type": "p",
+          "text": "The diagram groups related actions for readability. FR-02/04/09/20 remain separately traceable inside plan management. Authentication is a precondition for every academic operation. There are no external-system integrations in the pilot."
+        }
+      ]
+    },
+    {
+      "title": "7.2 Static view: classes",
+      "blocks": [
+        {
+          "type": "figure",
+          "src": "../lab6/class-diagram.svg",
+          "caption": "Figure 3. Detailed class model: ten classes, typed members, visibility, parameter direction and association multiplicities. Set-valued fields keep rule data explicit without additional classes.",
+          "height": 610
+        },
+        {
+          "type": "p",
+          "text": "Lecturer.assignedCourses supplies course authorization; Course.prerequisites and offeredSemesters supply prerequisite/availability checks; Specialization.coreCourses and eligibleCourses define specialization rules. The diagram shows the main domain model, not controllers or every screen operation. Field references do not imply extra network services."
+        }
+      ],
+      "layout": "a3landscape"
+    },
+    {
+      "title": "7.3 Dynamic view: draft validation",
+      "blocks": [
+        {
+          "type": "figure",
+          "src": "../lab7/sequence-diagram.svg",
+          "caption": "Figure 4. Add a course and validate a draft. Four class instances and eight calls; the UI actor and returns are not counted.",
+          "height": 365
+        },
+        {
+          "type": "p",
+          "text": "An authenticated owner selects an available course in an empty draft. In this example, the course satisfies the selected specialization’s core and credit requirements. Adding it creates an allocation of zero. Validation therefore reports missing funding and leaves the plan editable. No enrollment is created."
+        },
+        {
+          "type": "h",
+          "text": "Confirmation and transaction boundary"
+        },
+        {
+          "type": "p",
+          "text": "FR-20 is a later action, not an implied step in Figure 4. Lock the student’s active plan, recheck ownership, availability, full funding, core courses and eligible credits, then create all enrollments and mark the plan confirmed in one transaction. A unique student/course/semester key rejects duplicates. Retried requests return the existing outcome without creating more records."
+        },
+        {
+          "type": "p",
+          "text": "The one-active-plan assumption makes the plan lock sufficient for competing allocations in the pilot. A future design with multiple active plans sharing one budget would also need a shared-budget lock; it is outside this release."
+        }
+      ]
+    },
+    {
+      "title": "7.4 States: study plan and report",
+      "blocks": [
+        {
+          "type": "figure",
+          "src": "../lab8/study-plan.svg",
+          "caption": "Figure 5. StudyPlan: Draft → Checking → Ready → Confirmed, with validation/edit cycles.",
+          "height": 250
+        },
+        {
+          "type": "p",
+          "text": "Ready is not a permanent guarantee: confirmation rechecks current data. An invalid confirmation or an edit returns the plan to Draft without enrollment. Confirmed plans are read-only in the pilot."
+        },
+        {
+          "type": "figure",
+          "src": "../lab8/academic-report.svg",
+          "caption": "Figure 6. Report: Requested, Generating, Ready and Failed; generation can retry and export can repeat.",
+          "height": 230
+        },
+        {
+          "type": "p",
+          "text": "Labels use event [condition] / action. Only the academic office may request/export a report. Failure leaves no misleading “ready” result."
+        }
+      ]
+    },
+    {
+      "title": "7.5 States and academic calculation rules",
+      "blocks": [
+        {
+          "type": "figure",
+          "src": "../lab8/enrollment.svg",
+          "caption": "Figure 7. Enrollment: Enrolled, Studying, Passed and Failed. A correction can preserve or change the result state.",
+          "height": 315
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Each enrollment retains the course, semester, credit/cost and specialization snapshots, and one optional final mark. Authorized lecturers correct that mark rather than adding a second result.",
+            "A passed course contributes once to progress. For repeated passes, use the earliest currently passing enrollment’s credit snapshot; resolve same-time ties by enrollment ID. A later correction may change which record qualifies.",
+            "Only specialization-eligible courses contribute credits. Completion requires both enough credits and every core course. Remaining credits = max(0, required − earned); credit progress alone does not imply completion.",
+            "Field reports filter by the course field; specialization reports use the enrollment specialization snapshot. Count distinct students. Average mark and pass rate use recorded marks only; an empty set yields “no data”, not zero."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The grading scale and pass threshold remain configurable office rules (A03). Test values in Section 9 are synthetic examples only. This pilot does not implement a confirmed-plan amendment workflow."
+        }
+      ]
+    },
+    {
+      "title": "7.6 Physical view and deployment",
+      "blocks": [
+        {
+          "type": "figure",
+          "src": "assets/deployment.svg",
+          "caption": "Figure 8. Proposed runtime topology, deployed artifacts and connections. The same layout is used in isolated staging.",
+          "height": 315
+        },
+        {
+          "type": "p",
+          "text": "A05 proposes a university-managed Linux host. Caddy terminates HTTPS and serves the static browser UI; a FastAPI image handles requests; PostgreSQL uses a persistent volume. Only port 443 is public. SQL and internal HTTP stay on the private container network. Backup copies leave the host over an encrypted channel to separate storage."
+        },
+        {
+          "type": "p",
+          "text": "Staging has separate instances, secrets and synthetic data; it does not share the production database. Configuration contains environment name, database address and rule settings. Credentials are injected as restricted mounted secrets, excluded from Git, images and logs. Actual hosting and retention must be approved before real data is loaded."
+        },
+        {
+          "type": "p",
+          "text": "This topology favors simple operation over high availability. Loss of the host interrupts all functions. A07 and Section 13 define recovery; no uptime percentage or production deployment is claimed."
+        }
+      ]
+    },
+    {
+      "title": "8. Implementation, integration and release plan",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Table 9. Implementation sequence",
+          "headers": [
+            "Step / owner",
+            "Work and integration",
+            "Exit evidence"
+          ],
+          "rows": [
+            [
+              "1 • Backend lead",
+              "Provision roles and schema; implement login and guarded academic API reads/writes.",
+              "T08 passes; migrations reviewed."
+            ],
+            [
+              "2 • Backend lead",
+              "Catalogue, specialization, draft selection, allocation and confirmation in one backend.",
+              "T01–T05 pass against PostgreSQL."
+            ],
+            [
+              "3 • Backend lead",
+              "Programmes, marks, progress, office reports and transactional audit.",
+              "T06/T07/T09 pass with known fixtures."
+            ],
+            [
+              "4 • Frontend lead",
+              "Plain HTML/JavaScript workflows; display validation errors; integrate HTTPS/JSON.",
+              "Chromium/Firefox workflow checks pass."
+            ],
+            [
+              "5 • Release owner",
+              "Package pinned dependencies and Docker Compose; deploy staging and run recovery/load checks.",
+              "T10/T11 evidence reviewed; release decision recorded."
+            ]
+          ],
+          "widths": [
+            0.23,
+            0.47,
+            0.3
+          ]
+        },
+        {
+          "type": "h",
+          "text": "8.1 Tools and integration"
+        },
+        {
+          "type": "p",
+          "text": "Proposed tools: Python/FastAPI, PostgreSQL, HTML/JavaScript, Git/GitHub, Docker Compose and Caddy. Use pytest for unit/API/database tests, Playwright for browser workflows and k6 for load. A future CI job should run validation on each change; no configured application CI pipeline or executed application tests are claimed."
+        },
+        {
+          "type": "h",
+          "text": "8.2 Release and rollback"
+        },
+        {
+          "type": "p",
+          "text": "Release owner: record image/version and migration IDs; back up the database; verify the backup; apply reviewed backward-compatible migrations; deploy the new image; check login, draft validation, mark reading and a report. Monitor errors and latency. Reject launch if a Must check fails or recovery has not been demonstrated."
+        },
+        {
+          "type": "p",
+          "text": "On a failed release, stop further changes and revert the application image while keeping a compatible schema. Do not blindly reverse destructive migrations. Restore the verified backup only when needed, with office approval of possible data loss; rerun integrity and smoke checks before reopening writes."
+        },
+        {
+          "type": "p",
+          "text": "Document API inputs/outputs, validation rules, startup commands and recovery steps beside the implementation. Review dependency versions and migration compatibility before each release."
+        }
+      ]
+    },
+    {
+      "title": "9. Functional verification plan",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "All checks are planned, not executed. Synthetic fixture: student S1, budget 100 budget units; specialization SP has core A and B, eligible A/B/C and requires 10 academic credits. A: 4 credits, cost 40; B: 6 credits, cost 60, prerequisite A; C: 3 credits, cost 30. All are offered in the test semester. Example marks are 0–100 with a pass threshold of 60; these are not university policy. Each test starts from a fresh fixture unless its sequence explicitly says otherwise."
+        },
+        {
+          "type": "table",
+          "caption": "Table 10. Functional scenarios and expected outcomes",
+          "headers": [
+            "Test / coverage",
+            "Input or stimulus",
+            "Expected result"
+          ],
+          "rows": [
+            [
+              "T01\nFR-01/04/16",
+              "Browse A/B/C; choose SP; filter to 6 credits.",
+              "Correct field/prerequisite/cost/credits; core list A/B; only B matches the credit filter. Empty matches show an empty list."
+            ],
+            [
+              "T02\nFR-02",
+              "Add A then B; add A again; remove B.",
+              "Totals: 4/40 → 10/100 → unchanged → 4/40. Duplicate selection rejected; removal releases B funding."
+            ],
+            [
+              "T03\nFR-06",
+              "Validate A alone, then A+B with no prior passing A enrollment.",
+              "A alone: B missing and 6-credit shortfall. A+B: prerequisite warning for B remains non-blocking; unfunded items are identified."
+            ],
+            [
+              "T04\nFR-09, NFR-02",
+              "Allocate 40 to A and 60 to B; try −1 or 41 for A, then fund C beyond budget.",
+              "Valid total 100 accepted. Negative, over-cost and over-budget changes rejected with no partial updates."
+            ],
+            [
+              "T05\nFR-20, NFR-02",
+              "Confirm unfunded plan; fund A+B and confirm; retry; inject failure before commit; run competing edits.",
+              "Invalid request creates none; valid request creates exactly two enrollments. Retry creates none extra. Failure rolls back all writes; concurrent result never overspends."
+            ],
+            [
+              "T06\nFR-10/12",
+              "Office creates/edits programme A+B. Assigned lecturer sets A=70 then 80; tries mark 101.",
+              "Programme stores selected unique courses. Latest valid mark is 80; invalid mark rejected. Audit records actor/time/change."
+            ],
+            [
+              "T07\nFR-14/15",
+              "A=80, B ungraded; then B=50; then correct B=65.",
+              "Credits 4,4,10; remaining 6,6,0. Report averages 80,65,72.5; pass rates 100%,50%,100%. Ungraded marks excluded."
+            ]
+          ],
+          "widths": [
+            0.19,
+            0.37,
+            0.44
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For T07 also check an empty report (“no data”), a repeated pass (course counted once), a non-eligible course (no specialization credit), and a corrected pass-to-fail mark (earned credits recomputed). Run the same cases for field and specialization scopes."
+        }
+      ]
+    },
+    {
+      "title": "9.1 Quality tests and acceptance",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Table 11. Quality and operational checks",
+          "headers": [
+            "Test / tool",
+            "Setup and stimulus",
+            "Pass condition"
+          ],
+          "rows": [
+            [
+              "T08 • pytest / Playwright\nNFR-01",
+              "Use no session, S1/S2, assigned/unassigned lecturers and office account. Attempt cross-student reads/writes and non-office reports.",
+              "Unauthorized actions expose no protected fields and change no records; authorized equivalents succeed."
+            ],
+            [
+              "T09 • pytest / PostgreSQL\nNFR-03",
+              "Commit a confirmed plan, mark and audit entries, restart only the application, then reread.",
+              "Saved IDs, values and counts remain equal; no re-enrollment on retry."
+            ],
+            [
+              "T10 • k6\nNFR-04",
+              "Isolated A05 environment; A04 data/load. Warm up 2 minutes, then measure 10 minutes: 90% normal workflows, 10% reports.",
+              "95% normal ≤2 s and 95% report ≤10 s, counted separately. No unexpected failed requests. Save script/mix, versions, dataset and raw results."
+            ],
+            [
+              "T11 • operator drill\nA07",
+              "Back up seeded staging data; restore on a separate clean instance after simulated storage loss.",
+              "Restore within 4 hours; newest usable backup ≤24 hours old. Verify integrity, counts, representative marks and login/confirmation smoke checks."
+            ],
+            [
+              "T12 • peer review / pytest",
+              "Review module boundaries; test validation success/failure, funding limits, authorization, duplicate confirmation and rollback branches.",
+              "No unresolved mismatch between requirements, state transitions and code; all listed branches exercised."
+            ]
+          ],
+          "widths": [
+            0.24,
+            0.42,
+            0.34
+          ]
+        },
+        {
+          "type": "h",
+          "text": "9.2 Black-box and glass-box coverage"
+        },
+        {
+          "type": "p",
+          "text": "Black-box tests use equivalence classes and boundaries: valid/invalid actor, empty/full plan, exact/excess budget, missing/complete core courses and below/at/above pass threshold. Glass-box tests exercise the explicit branches in validation and confirmation and inject failures before transaction commit. Peer walkthroughs compare code and documentation; they do not substitute for execution."
+        },
+        {
+          "type": "h",
+          "text": "9.3 Evidence and release decision"
+        },
+        {
+          "type": "p",
+          "text": "Record test ID, build, dataset, environment, inputs, expected/actual result, status, date and defect link. Rerun failures after fixes. Must behavior must pass with no unresolved blocking defect. A missed Should target needs a recorded Product Owner/office decision and an updated plan; it must not be silently reported as achieved. All statuses in the traceability matrix remain Planned."
+        }
+      ]
+    },
+    {
+      "title": "10. Traceability and consistency",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "F01–F08 are the simulated findings in Appendix B; G1–G3 are the goals in Section 1. Every retained requirement has a source, design element and proposed check below. Sources are proposals until real stakeholder validation occurs."
+        },
+        {
+          "type": "table",
+          "caption": "Table 12. Source → requirement → design → verification",
+          "headers": [
+            "Requirement",
+            "Source / goal",
+            "Design element",
+            "Planned check"
+          ],
+          "rows": [
+            [
+              "FR-01",
+              "F01 / G1",
+              "Planning: Course; Fig. 2",
+              "T01"
+            ],
+            [
+              "FR-02",
+              "F02 / G1",
+              "StudyPlan.add/remove; Fig. 4",
+              "T02"
+            ],
+            [
+              "FR-04",
+              "F01 / G1",
+              "StudyPlan → Specialization",
+              "T01"
+            ],
+            [
+              "FR-06",
+              "F03 / G1",
+              "StudyPlan.validate; Figs. 4–5",
+              "T03"
+            ],
+            [
+              "FR-09",
+              "F02 / G1",
+              "StudyPlan.allocate; ADR-002",
+              "T04"
+            ],
+            [
+              "FR-10",
+              "F05 / G2",
+              "Programme; office workflow",
+              "T06"
+            ],
+            [
+              "FR-12",
+              "F04 / G2",
+              "Lecturer.grade; Fig. 7",
+              "T06, T08"
+            ],
+            [
+              "FR-14",
+              "F04 / G2",
+              "Enrollment history; §7.5",
+              "T07"
+            ],
+            [
+              "FR-15",
+              "F06 / G2",
+              "Reporting / Report; Fig. 6",
+              "T07, T08"
+            ],
+            [
+              "FR-16",
+              "F01 / G1",
+              "Course filtering; Fig. 2",
+              "T01"
+            ],
+            [
+              "FR-20",
+              "F03 / G1",
+              "StudyPlan.confirm; ADR-002",
+              "T05"
+            ],
+            [
+              "NFR-01",
+              "F07 / G3",
+              "Identity + ownership guards",
+              "T08"
+            ],
+            [
+              "NFR-02",
+              "F02/F03 / G3",
+              "Plan lock + DB constraints",
+              "T04, T05"
+            ],
+            [
+              "NFR-03",
+              "F08 / G3",
+              "PostgreSQL persistent volume",
+              "T09"
+            ],
+            [
+              "NFR-04",
+              "F08 / A04",
+              "Backend / report queries",
+              "T10"
+            ]
+          ],
+          "widths": [
+            0.17,
+            0.2,
+            0.43,
+            0.2
+          ]
+        },
+        {
+          "type": "p",
+          "text": "All verification entries have status Planned. Operational checks T11/T12 support A07 and the ADRs. They are not evidence of an implemented system. Requirement IDs keep their original numbers; omitted IDs were merged or moved outside the reduced scope."
+        },
+        {
+          "type": "h",
+          "text": "Consistency rules"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Use the same three roles, 11 FRs, 4 NFRs, units and pilot assumptions in every view.",
+            "Change a rule once, then update its requirement, diagram, test fixture and linked decision.",
+            "Keep diagrams and generated exports in the repository; figures in this report identify their purpose and notation.",
+            "Use academic credits only for study progress and budget units only for course funding."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "11. Delivery schedule and ownership",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The coursework deadline is separate from the hypothetical software delivery plan. Dates below are a proposed schedule, not claims that development has happened. Named role owners must be assigned within the team before implementation; each milestone has one accountable role."
+        },
+        {
+          "type": "table",
+          "caption": "Table 13. Coursework milestones",
+          "headers": [
+            "ID / date",
+            "Deliverable",
+            "Depends on",
+            "Accountable role"
+          ],
+          "rows": [
+            [
+              "C1 • 3 Dec 2026",
+              "Review document, resolve source/assumption gaps and inspect exports.",
+              "Current lab baseline",
+              "Document owner"
+            ],
+            [
+              "C2 • 4 Dec 2026",
+              "Final documentation and presentation uploaded by one team member.",
+              "C1, slide review",
+              "Submission owner"
+            ],
+            [
+              "C3 • 9–10 Dec 2026",
+              "6-minute presentation + 4-minute Q&A; all four members present.",
+              "C2; assigned slot",
+              "Presentation coordinator"
+            ]
+          ],
+          "widths": [
+            0.22,
+            0.43,
+            0.15,
+            0.2
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "Table 14. Hypothetical pilot roadmap",
+          "headers": [
+            "Milestone / date",
+            "Reviewable result",
+            "Predecessor",
+            "Accountable role"
+          ],
+          "rows": [
+            [
+              "M0 • 11 Dec 2026",
+              "Approved rules, data/hosting permissions, roles and acceptance fixtures.",
+              "Assumption review",
+              "Product Owner"
+            ],
+            [
+              "M1 • 25 Dec 2026",
+              "Identity, catalogue and editable drafts; T01/T02/T08 evidence.",
+              "M0",
+              "Backend lead"
+            ],
+            [
+              "M2 • 8 Jan 2027",
+              "Allocation and atomic confirmation; T03–T05 evidence.",
+              "M1",
+              "Backend lead"
+            ],
+            [
+              "M3 • 22 Jan 2027",
+              "Programmes, marks, progress and reports; T06/T07/T09 evidence.",
+              "M2",
+              "Backend lead"
+            ],
+            [
+              "M4 • 5 Feb 2027",
+              "Integrated desktop UI, load/recovery tests and release candidate.",
+              "M3",
+              "Release owner"
+            ],
+            [
+              "M5 • 12 Feb 2027",
+              "Office acceptance and go/no-go for pilot launch.",
+              "M4, Must checks pass",
+              "Product Owner"
+            ]
+          ],
+          "widths": [
+            0.22,
+            0.43,
+            0.15,
+            0.2
+          ]
+        },
+        {
+          "type": "p",
+          "text": "M1–M4 use two-week increments; dates spanning holidays assume team availability and must be revised if unavailable. If M0 rules or hosting are not approved, shift dependent dates and defer Should work first; do not remove access or integrity checks. Course submission is documentation only and does not depend on M1–M5."
+        },
+        {
+          "type": "p",
+          "text": "No retrospective effort scores are provided. The sample’s team-activity grades are specific to its authors and are not evidence of this team’s contributions."
+        }
+      ]
+    },
+    {
+      "title": "12. Risks and response strategy",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Use a context → identification → assessment → response → review cycle [6]. Ratings are initial qualitative judgments: likelihood L=1 unlikely, 2 plausible, 3 likely; impact I=1 local rework, 2 missed milestone/service interruption, 3 privacy exposure or incorrect/lost academic data. Exposure=L×I; 6–9 high, 3–4 medium, 1–2 low. Product Owner reviews weekly and at each Sprint Review."
+        },
+        {
+          "type": "table",
+          "caption": "Table 15. Risk register and actions",
+          "headers": [
+            "ID / rating",
+            "Cause → consequence",
+            "Owner / prevention",
+            "Trigger → contingency"
+          ],
+          "rows": [
+            [
+              "R1\nL3 I2 = 6",
+              "Unconfirmed academic rules → rework or incorrect acceptance examples.",
+              "Product Owner: validate A03 at M0; keep examples labeled synthetic.",
+              "Rules unresolved at M0 → postpone dependent scope/dates and seek office decision."
+            ],
+            [
+              "R2\nL2 I3 = 6",
+              "Missing object-level authorization → disclosure or unauthorized marks.",
+              "Backend lead: central guards and T08 before M1 release.",
+              "Any cross-account access succeeds → stop release, restrict affected route, fix and retest."
+            ],
+            [
+              "R3\nL2 I3 = 6",
+              "Racing updates / incomplete transaction → overspend or duplicate enrollment.",
+              "Backend lead: plan lock, unique keys, rollback tests by M2.",
+              "Invariant violation → suspend writes, reconcile affected records with office, fix/retest."
+            ],
+            [
+              "R4\nL2 I3 = 6",
+              "Host/storage loss or unusable backup → unavailable/lost academic records.",
+              "Operator: separate backups, age alert and restore drill before M4.",
+              "Backup >24 h old or storage failure → escalate, create verified backup or execute restore plan."
+            ],
+            [
+              "R5\nL2 I2 = 4",
+              "Report queries exceed pilot capacity → slow editing/reporting.",
+              "Backend lead: measure T10; inspect query plans by M4.",
+              "p95 exceeds target for 10 min → limit report concurrency, tune indexes, rerun load; defer launch if unresolved."
+            ],
+            [
+              "R6\nL2 I2 = 4",
+              "Late integration / source gaps → incomplete coursework or pilot evidence.",
+              "Document owner: checklist on 3 Dec; Release owner reviews milestones weekly.",
+              "Missing item before C2/M4 → prioritize required content, disclose unresolved assumption, replan pilot."
+            ]
+          ],
+          "widths": [
+            0.13,
+            0.29,
+            0.29,
+            0.29
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For each active risk, retain the review date, action status and evidence link. Re-rate after mitigation; do not assume a control has reduced risk before its check passes. Escalate high risks to the Product Owner and the affected office/operator role."
+        }
+      ]
+    },
+    {
+      "title": "13. Maintenance, monitoring and recovery",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "These are proposed operating procedures after pilot approval. The Operator is the accountable on-call role during agreed pilot hours; an incident outside those hours pages the same role, with the Release owner as backup. Confirm staffing before accepting the A07 recovery target."
+        },
+        {
+          "type": "table",
+          "caption": "Table 16. Recurring maintenance",
+          "headers": [
+            "Task / owner",
+            "Cadence or trigger",
+            "Completion evidence"
+          ],
+          "rows": [
+            [
+              "Health / Operator",
+              "Check HTTP and DB health each minute. Page after 3 failures; also alert on >5% 5xx for 5 minutes.",
+              "Incident record with timeline, diagnosis and recovery check."
+            ],
+            [
+              "Capacity / Backend lead",
+              "Weekly disk/query review; act above 80% disk use or NFR-04 breach for 10 minutes.",
+              "Capacity/query report, remediation and repeated T10 if load changes."
+            ],
+            [
+              "Updates / Release owner",
+              "Dependency review monthly; assess critical security advisories within 1 working day.",
+              "Staging checks, pinned versions and release/rollback record."
+            ],
+            [
+              "Credentials / Operator",
+              "Rotate service credentials every 90 days or immediately after suspected exposure.",
+              "Rotation record and access smoke check; no secrets in logs."
+            ],
+            [
+              "Backup / Operator",
+              "Daily encrypted backup; retain 7 daily + 4 weekly copies off-host. Alert when latest success is older than 24 hours.",
+              "Checksum, backup time, location and job status; restricted access."
+            ],
+            [
+              "Restore drill / Operator",
+              "Monthly and after storage/migration changes. Restore into isolated staging.",
+              "T11 report: elapsed time, integrity counts and application checks."
+            ],
+            [
+              "Academic rules / Product Owner",
+              "Before each planning cycle and whenever the office changes a rule.",
+              "Approved rule version plus updated requirements, diagrams and fixtures."
+            ]
+          ],
+          "widths": [
+            0.23,
+            0.43,
+            0.34
+          ]
+        },
+        {
+          "type": "h",
+          "text": "13.1 Incident and recovery procedure"
+        },
+        {
+          "type": "p",
+          "text": "Operator acknowledges the alert within 30 minutes as a proposed staffing target, records its scope, and disables unsafe writes. Notify the office for academic-data impact; escalate to the Release owner if not stabilized in 30 minutes. For bad releases use image rollback. For storage loss provision a clean instance, restore the latest verified backup, validate counts/marks/constraints and run smoke tests. Office approves reopening writes and reconciliation of any lost interval."
+        },
+        {
+          "type": "p",
+          "text": "A07 permits up to 24 hours of loss after disk failure and targets restoration within 4 hours; neither is an observed achievement. A failed restore drill blocks launch. Keep incident/test evidence with restricted access; agree personal-data retention and deletion with the university before processing real records."
+        }
+      ]
+    },
+    {
+      "title": "References",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sources support the project’s concepts and requirements; references to a design or plan do not establish implementation or stakeholder approval. Diagrams are the team’s project models, refined for this report. Source [7] supplies the document pattern, not domain content."
+        },
+        {
+          "type": "reference",
+          "id": "1",
+          "text": "InnoSoftwareArchitectureTeam. InPlan architecture labs, baseline e3350b4, 3 December 2026. Project source and reduced requirements.",
+          "url": "https://github.com/InnoSoftwareArchitectureTeam/main/tree/e3350b4667cf3b878c2795c7a6f4bf4b4487a84d"
+        },
+        {
+          "type": "reference",
+          "id": "2",
+          "text": "G. B. Imbugwa, A. Nouralla, Y. Kim. Building the Final Software Architecture Document, 26 November 2026. Course guidance.",
+          "url": "https://moodle.innopolis.university/mod/resource/view.php?id=152625"
+        },
+        {
+          "type": "reference",
+          "id": "3",
+          "text": "K. Schwaber and J. Sutherland. The Scrum Guide, November 2020. Sections on accountabilities, events and artifacts.",
+          "url": "https://drive.google.com/file/d/1jWeLbegvTP-cHNotmto2tx4bhxrGMC9h/view"
+        },
+        {
+          "type": "reference",
+          "id": "4",
+          "text": "J. Rockwood. Choose Your Weapon Wisely. Course-provided methodology comparison, printed pp. 23–33 and Appendix A; Lab 5 contains the provisional tally.",
+          "url": "https://moodle.innopolis.university/mod/resource/view.php?id=152637"
+        },
+        {
+          "type": "reference",
+          "id": "5",
+          "text": "Toby W, National Cyber Security Centre. Drawing good architecture diagrams, 13 May 2020. Guidance on complementary views, labels and concise explanations.",
+          "url": "https://drive.google.com/file/d/19kiWO9e7ScMpC4vFYFu0S5TcDlfGZMww/view"
+        },
+        {
+          "type": "reference",
+          "id": "6",
+          "text": "Infrastructure Risk Group. Short Guide to the Risk Management Process, undated course copy. Context, assessment, response and monitoring.",
+          "url": "https://drive.google.com/file/d/1Y8O9xTN95w3HszOnM5vD8oKe0TQGtKl6/view"
+        },
+        {
+          "type": "reference",
+          "id": "7",
+          "text": "G. Popov, T. Usmanov, R. Aminov. Safe Crossing System Documentation, 5 November 2025, annotated PDF supplied by the user. Structural reference only; its project claims and grades are not reused.",
+          "url": ""
+        },
+        {
+          "type": "reference",
+          "id": "8",
+          "text": "Gerald Imbugwa. Course announcements: submission (16 November 2026), presentation format (2 November 2026), and no prototype requirement (27 November 2026).",
+          "url": "https://t.me/c/4491311824/334"
+        },
+        {
+          "type": "reference",
+          "id": "9",
+          "text": "Software Architecture course. Final Projects assignment, 2026 course copy. Context, requirements, architecture, risks and document quality.",
+          "url": "https://moodle.innopolis.university/mod/resource/view.php?id=159924"
+        },
+        {
+          "type": "p",
+          "text": "Additional announcement links: presentation format https://t.me/c/4491311824/330; prototype clarification https://t.me/c/4491311824/340. Sources accessed for this report on 3 December 2026; Moodle and Telegram references use previously saved course copies where live access requires login."
+        }
+      ]
+    },
+    {
+      "title": "Appendix A. Baseline scope and source reconciliation",
+      "blocks": [
+        {
+          "type": "h",
+          "text": "A.1 Available project description"
+        },
+        {
+          "type": "p",
+          "text": "InPlan is a proposed system for individual study planning. Students browse available courses, select a specialization, build a study plan, allocate a course budget and track academic results. Lecturers assign and correct marks for their courses. The academic office maintains model study programmes and receives academic-performance reports by field or specialization."
+        },
+        {
+          "type": "p",
+          "text": "This description is reconstructed from the team’s pre-simplification repository requirements and the reduced baseline [1]. It is not a transcript of an instructor brief. The instructor-issued original must be attached or checked when available; the document cannot establish that source independently."
+        },
+        {
+          "type": "h",
+          "text": "A.2 Changes and bounded decisions"
+        },
+        {
+          "type": "table",
+          "caption": "Table 17. Scope reconciliation",
+          "headers": [
+            "Item",
+            "Treatment in this report"
+          ],
+          "rows": [
+            [
+              "Core academic workflows",
+              "Retained as the 11 FRs, including explicit confirmation. Related read/edit operations are grouped without dropping their acceptance cases."
+            ],
+            [
+              "Additional UI features",
+              "Comparison, recommendations and a separate dashboard excluded; course filtering retained as Should."
+            ],
+            [
+              "Quality scope",
+              "Four essential NFRs retained. Browser support is a pilot constraint; module boundaries, audit and backups are design/operating decisions."
+            ],
+            [
+              "University-specific rules",
+              "Not invented as facts. A03 lists unresolved policy; test values are synthetic."
+            ],
+            [
+              "Team history and implementation",
+              "No team grades, real interview transcripts, implemented features or passing application tests are fabricated."
+            ],
+            [
+              "Evidence before deployment",
+              "Office validation, staffing, hosting, capacity measurement and all planned checks remain required before a real pilot."
+            ]
+          ],
+          "widths": [
+            0.3,
+            0.7
+          ]
+        },
+        {
+          "type": "h",
+          "text": "A.3 Treatment of the supplied example"
+        },
+        {
+          "type": "p",
+          "text": "The report follows the sample’s title/contents structure, model and methodology comparison, quality discussion, diagram section, implementation/test plan, references and appendices. It addresses the sample’s comments by labeling assumptions, explaining numbers, checking diagram transitions and avoiding unsupported claims that a method or technology guarantees quality."
+        },
+        {
+          "type": "p",
+          "text": "The course guidance [2] additionally requires schedule, risks, maintenance, physical deployment and traceability. These are included explicitly rather than assuming the 2025 example is a complete template for the 2026 course."
+        }
+      ]
+    },
+    {
+      "title": "Appendix B. Mock elicitation records",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "SIMULATED MATERIAL — prepared 3 December 2026 for architecture analysis. The quoted lines below are invented role prompts, not statements by real participants. No meeting, participant identity or stakeholder approval is claimed. Each record combines an observation with a proposed finding; real validation must follow the procedure in Section 4."
+        },
+        {
+          "type": "table",
+          "caption": "Table 18. Mock records, all dated 3 December 2026",
+          "headers": [
+            "ID / role",
+            "Simulated observation",
+            "Proposed finding",
+            "Requirement"
+          ],
+          "rows": [
+            [
+              "F01 • student\nQ1/Q6",
+              "“I need course details, the core list and a way to narrow the list.”",
+              "Catalogue/selection and filtering proposal.",
+              "FR-01/04/16"
+            ],
+            [
+              "F02 • student + office\nQ3/Q6",
+              "“Study credits and the amount I can spend are different. Removing a draft course should free its allocation.”",
+              "Separate units; validate totals and budget atomically.",
+              "FR-02/09, NFR-02"
+            ],
+            [
+              "F03 • student + office\nQ4/Q5/Q6",
+              "“Show incomplete plans, but enroll me only after I explicitly confirm a valid funded plan.”",
+              "Draft errors; explicit guarded confirmation; read-only confirmed pilot plan.",
+              "FR-06/20"
+            ],
+            [
+              "F04 • lecturer + student\nQ7",
+              "“Only my course lecturer changes a mark. A correction must update progress.”",
+              "Assigned-course authorization and recomputed personal results.",
+              "FR-12/14"
+            ],
+            [
+              "F05 • office\nQ8",
+              "“We need reusable model programme course lists.”",
+              "Create/edit programmes; comparison deferred from release.",
+              "FR-10"
+            ],
+            [
+              "F06 • office\nQ2/Q8",
+              "“Reports need field/specialization scope, counts and mark summaries.”",
+              "Hand-calculated scope and statistics; no-data case explicit.",
+              "FR-15"
+            ],
+            [
+              "F07 • student + operator\nQ10",
+              "“A student must not read another student’s marks or change their plan.”",
+              "Authenticated role + object-level authorization.",
+              "NFR-01"
+            ],
+            [
+              "F08 • operator + office\nQ9/Q10",
+              "“We must keep committed records after restart and agree a measurable pilot workload.”",
+              "Persistent storage; propose A04/A05 load and A07 recovery for review.",
+              "NFR-03/04"
+            ]
+          ],
+          "widths": [
+            0.19,
+            0.34,
+            0.31,
+            0.16
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Validation status for every row: mock-only; compare with the available project baseline and acceptance examples, then ask actual stakeholders to confirm or revise. The Product Owner records resulting changes and source evidence. A04 workload and A03 academic policy remain assumptions rather than facts inferred from these fictional records."
+        }
+      ]
+    },
+    {
+      "title": "Appendix C. Architecture decision records",
+      "blocks": [
+        {
+          "type": "h",
+          "text": "ADR-001 — One modular backend"
+        },
+        {
+          "type": "p",
+          "text": "Status: Proposed. Context: the pilot has three roles, tightly related academic workflows and a small delivery team; independent service deployment is not required (core functional requirements and NFR-01)."
+        },
+        {
+          "type": "p",
+          "text": "Decision: one backend, with identity, planning and reporting modules. Browser requests use HTTPS/JSON; modules call each other internally. Alternatives: microservices provide independent deployment but add network and operational work; an unstructured monolith reduces initial boundaries but makes rules harder to isolate."
+        },
+        {
+          "type": "p",
+          "text": "Consequences: one deployment and local integration are simple. A backend failure affects every workflow; modules cannot be scaled independently. Peer review checks boundaries (T12); performance is measured by T10, not guaranteed by the choice."
+        },
+        {
+          "type": "h",
+          "text": "ADR-002 — PostgreSQL and atomic academic changes"
+        },
+        {
+          "type": "p",
+          "text": "Status: Proposed. Context: allocations, enrollments, marks and reports share related data; partial saves or racing confirmation would violate NFR-02/03 (FR-09/15/20)."
+        },
+        {
+          "type": "p",
+          "text": "Decision: one PostgreSQL database. Lock the active plan during allocation/confirmation, validate inside the transaction, enforce unique student/course/semester enrollment and write academic changes with their audit entries. Preserve records on a persistent volume; keep separate verified backups."
+        },
+        {
+          "type": "p",
+          "text": "Alternatives: document storage could represent individual plans but needs additional relationship/integrity handling; separate databases complicate atomic changes across records. Consequences: SQL and transactions simplify consistency, but database failure affects the whole system. Migrations, reports and recovery need testing (T04/T05/T09/T10/T11)."
+        },
+        {
+          "type": "h",
+          "text": "Decision review triggers"
+        },
+        {
+          "type": "p",
+          "text": "Revisit ADR-001 if measured load requires independent scaling or organizational ownership changes. Revisit ADR-002 if multiple active plans share budgets or historical reporting rules change. Each revision must update the related requirement, diagram, verification and operating procedure."
+        }
+      ]
+    }
+  ]
+}

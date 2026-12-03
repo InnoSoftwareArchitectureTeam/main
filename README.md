@@ -13,9 +13,12 @@ Students build study plans and track progress; lecturers assign marks; the acade
 | [8](lab8/task8.md) | 3 diagrams with 4 states each |
 | [9](lab9/task9.md) | Architecture map and 2 ADRs |
 | [10](lab10/task10.md) | Implementation steps, tools, and test acceptance criteria |
+| [11](final/InPlan_Architecture_Document.pdf) | Final architecture document, schedule, risks, and maintenance |
 
 Sources sit beside diagram exports. PlantUML 1.2026.10 and Java 17 render the UML; `!pragma layout smetana` avoids a separate Graphviz installation. Lab 9 includes editable draw.io XML.
 
-For the final document, also complete the original brief, elicitation evidence, deployment view, dated schedule, and risk/maintenance plans. Lab 11 is not yet in this repository. A prototype is not required; submit documentation and slides by 4 December 2026.
+Final document: [PDF](final/InPlan_Architecture_Document.pdf) · [editable DOCX](final/InPlan_Architecture_Document.docx). It follows the supplied Safe Crossing example and the 2026 course guidance, with 11 FRs, 4 NFRs, traceability, mock elicitation, deployment, tests, schedule, risks, and maintenance. All implementation checks are planned; pilot figures are assumptions. Appendix A explicitly identifies the missing original instructor brief and reconstructs the available baseline from this repository. Confirm that source before submission. A prototype is not required; documentation and slides are due 4 December 2026. Slides are not included here.
+
+To rebuild the document, install [final/requirements.txt](final/requirements.txt) into a Python virtual environment and run `python final/build_report.py` from the repository root. [final/content.json](final/content.json) holds the editable report text; figures use the adjacent lab sources/exports and [deployment SVG](final/assets/deployment.svg). PDF page 11 is landscape A3 so the class diagram remains readable.
 
 [Course](https://moodle.innopolis.university/course/view.php?id=3704) · [Document guidance](https://moodle.innopolis.university/mod/resource/view.php?id=152625) · [Submission](https://t.me/c/4491311824/334) · [Prototype clarification](https://t.me/c/4491311824/340)

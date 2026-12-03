@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500">
+<rect width="960" height="500" fill="white"/>
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#263441"/></marker></defs>
+<g font-family="Arial,sans-serif" fill="#172033" font-size="17">
+<text x="480" y="29" text-anchor="middle" font-size="23" font-weight="bold">InPlan — pilot deployment</text>
+<g fill="#f7f8fa" stroke="#263441" stroke-width="2">
+<rect x="20" y="180" width="180" height="115" rx="4"/>
+<rect x="265" y="65" width="460" height="360" rx="4"/>
+<rect x="755" y="190" width="185" height="115" rx="4"/>
+<rect x="300" y="125" width="390" height="65" fill="white"/>
+<rect x="300" y="230" width="180" height="80" fill="white"/>
+<rect x="520" y="230" width="170" height="80" fill="white"/>
+</g>
+<text x="110" y="213" text-anchor="middle" font-weight="bold">User device</text>
+<text x="110" y="242" text-anchor="middle">Desktop browser</text>
+<text x="110" y="270" text-anchor="middle">HTML / JavaScript</text>
+<text x="495" y="93" text-anchor="middle" font-weight="bold">University Linux host • Docker Compose</text>
+<text x="495" y="151" text-anchor="middle" font-weight="bold">HTTPS entry point</text>
+<text x="495" y="176" text-anchor="middle">Caddy • certificate • static UI</text>
+<text x="390" y="259" text-anchor="middle" font-weight="bold">Backend image</text>
+<text x="390" y="287" text-anchor="middle">Python / FastAPI</text>
+<text x="605" y="259" text-anchor="middle" font-weight="bold">PostgreSQL</text>
+<text x="605" y="287" text-anchor="middle">Persistent volume</text>
+<text x="495" y="355" text-anchor="middle">Private network: database is not internet-facing</text>
+<text x="495" y="387" text-anchor="middle">Staging: separate instance, credentials and synthetic data</text>
+<text x="848" y="222" text-anchor="middle" font-weight="bold">Backup storage</text>
+<text x="848" y="250" text-anchor="middle">Separate host</text>
+<text x="848" y="278" text-anchor="middle">Encrypted copies</text>
+<g fill="none" stroke="#263441" stroke-width="2" marker-end="url(#a)">
+<path d="M200 205 L240 205 L240 155 L300 155"/>
+<path d="M390 190 L390 230"/>
+<path d="M480 272 L520 272"/>
+<path d="M690 290 L755 290"/>
+</g>
+<text x="221" y="143" text-anchor="middle" font-size="14">HTTPS 443</text>
+<text x="400" y="216" font-size="14">HTTP / JSON</text>
+<text x="500" y="255" text-anchor="middle" font-size="13">SQL</text>
+<text x="741" y="323" text-anchor="middle" font-size="14">Daily copy</text>
+<text x="480" y="463" text-anchor="middle" font-size="15">Outer boxes: runtime nodes. Inner boxes: deployed artifacts. Arrows: request or transfer direction.</text>
+<text x="480" y="486" text-anchor="middle" font-size="15">Responses use the same connection. No real deployment is claimed.</text>
+</g></svg>

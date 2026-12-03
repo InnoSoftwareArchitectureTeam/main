@@ -10,9 +10,9 @@ Use a simple HTML/JavaScript browser UI, one Python/FastAPI backend, and Postgre
 | --- | --- | --- |
 | 1 | Identity: authentication and student, lecturer, and office permissions. | Every operation checks the role and record owner. |
 | 2 | Planning: catalogue, specializations, model programmes, drafts, allocations, and confirmation. | Rules match Lab 6; confirmation creates enrollments in one transaction. |
-| 3 | Reporting: mark entry/correction, student progress, and office reports. | Calculations use enrollment snapshots and recorded marks; changes have audit entries. |
+| 3 | Academic results: planning owns marks and progress; reporting reads them for office reports. | Calculations use enrollment snapshots and recorded marks; changes have audit entries. |
 | 4 | Browser: course selection, plan validation/confirmation, marks, and office screens. | Each role can complete its workflow and see validation errors. |
-| 5 | Deployment: package with Docker Compose; configure HTTPS, database credentials, and migrations through environment configuration. | Deploy to staging with synthetic data; run the tests below before the pilot release. |
+| 5 | Deployment: package with Docker Compose; configure HTTPS and migrations; inject database credentials as restricted mounted secrets. | Deploy to staging with synthetic data; run the tests below before the pilot release. |
 
 For release, back up PostgreSQL, apply reviewed migrations, start the backend, and check login, plan validation, and report generation. Keep the previous image and use compatible migrations so it can be restored on failure. Test database restoration in staging before release. Document startup commands, API inputs/outputs, and non-obvious rules beside the implementation.
 

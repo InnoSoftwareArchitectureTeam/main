@@ -8,4 +8,6 @@ Studying --> Passed : grade [pass] / save mark
 Studying --> Failed : grade [fail] / save mark
 Failed --> Passed : correct [pass] / save mark
 Passed --> Failed : correct [fail] / save mark
+Passed --> Passed : correct [pass] / save mark
+Failed --> Failed : correct [fail] / save mark
 @enduml
