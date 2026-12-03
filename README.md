@@ -5,7 +5,7 @@ Students build study plans and track progress; lecturers assign marks; the acade
 | Lab | Content |
 | --- | --- |
 | [2](lab2/task2.md) | 10 requirements questions |
-| [3](lab3/task3.md) | Prioritized requirements, constraints, and acceptance examples |
+| [3](lab3/task3.md) | 11 FRs, 4 NFRs, MoSCoW priorities, and constraints |
 | [4](lab4/task4.md) | 3 actors, 2 components, 10 use cases |
 | [5](lab5/task5.md) | Lifecycle, methodology, and Rockwood questionnaire |
 | [6](lab6/task6.md) | 10 classes with attributes, methods, relationships, and parameter directions |
