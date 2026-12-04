@@ -1,84 +1,75 @@
 @startuml
 !pragma layout smetana
-title InPlan — 10 Classes
+title InPlan — 8 Classes
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontSize 14
-skinparam nodesep 35
-skinparam ranksep 45
+skinparam defaultFontSize 12
+skinparam nodesep 20
+skinparam ranksep 25
 hide circle
+left to right direction
 
 abstract class User {
   -id : UUID
+  -role : Role
+  -assignedCourses : Set<Course>
   +login(in password : String) : Boolean
 }
 class Student {
   -budget : Decimal
-  +choose(in course : Course, in plan : StudyPlan) : void
   +getBudget() : Decimal
-}
-class Lecturer {
-  -employeeId : String
-  +grade(in record : Enrollment, in mark : Decimal) : void
-}
-class Office {
-  -employeeId : String
-  +report(in scope : String) : Report
 }
 class StudyPlan {
   -status : String
-  -semester : String
-  -allocations : Map<Course, Decimal>
-  +add(in course : Course) : void
-  +remove(in course : Course) : void
-  +allocate(in course : Course, in amount : Decimal) : Boolean
-  +validate(in student : Student, out errors : List<String>) : Boolean
-  +confirm(in student : Student) : Boolean
+  -alloc : Map<Course, Decimal>
+  +add(in c : Course) : void
+  +remove(in c : Course) : void
+  +allocate(in c : Course, in amount : Decimal) : Boolean
+  +validate(out errors : List) : Boolean
+  +confirm() : Boolean
 }
 class Course {
   -title : String
   -field : String
-  -cost : Decimal
   -credits : Integer
-  +isAvailable(in semester : String) : Boolean
-  +getCost() : Decimal
-  +getCredits() : Integer
+  -cost : Decimal
+  -prerequisites : Set<Course>
+  -offeredSemesters : Set<String>
+  +available(in term : String) : Boolean
 }
 class Specialization {
   -requiredCredits : Integer
   -coreCourses : Set<Course>
-  +check(in courses : Set<Course>, in credits : Integer) : Boolean
+  -eligibleCourses : Set<Course>
 }
 class Programme {
   -name : String
-  -specialization : String
-  +setCourses(in courses : Set<Course>) : void
+  -courses : Set<Course>
 }
 class Enrollment {
   -semester : String
   -credits : Integer
   -cost : Decimal
-  -mark : Decimal [0..1]
   -specialization : String
+  -mark : Decimal [0..1]
+  +setMark(in mark : Decimal) : void
   +passed(in threshold : Decimal) : Boolean
 }
 class Report {
-  -status : String
   -scope : String
+  -status : String
   +generate(in scope : String) : void
-  +export(in format : String) : File
 }
 
 User <|-- Student
-User <|-- Lecturer
-User <|-- Office
 Student "1" *-- "0..1" StudyPlan : active plan
 StudyPlan "0..*" -- "0..*" Course : selects
 StudyPlan "0..*" --> "0..1" Specialization : targets
 Programme "0..*" o-- "0..*" Course : groups
 Student "1" -- "0..*" Enrollment : history
 Enrollment "0..*" --> "1" Course : records
-Office ..> Report : creates
+User ..> Report : requests
+Report ..> Enrollment : reads
 
 legend bottom
   + public; - private; in input; out output

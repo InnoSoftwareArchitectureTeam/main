@@ -6,7 +6,7 @@ Proposed.
 
 ## Context
 
-Plans, budgets, enrollments, and marks need consistent storage and reports (FR-09, FR-15, NFR-02, NFR-03).
+Plans, budgets, enrollments, and marks need consistent storage and reports (FR-05, FR-09, NFR-02, NFR-03).
 
 ## Decision
 

@@ -7,7 +7,7 @@ We propose **iterative and incremental development with Scrum**. Deliver a small
 | Factor | Reason |
 | --- | --- |
 | Product | Students and staff can review their workflows separately. |
-| Scale | A single-university pilot needs one backlog. Actual load is unknown. |
+| Scale | A single-university initial release needs one backlog. Actual load is unknown. |
 | Team | Course teams have up to five members; people can combine roles. |
 | Experience | Experience is unverified; peer reviews help with unfamiliar rules. |
 | Business | Academic rules need feedback from the academic office. |
@@ -26,19 +26,19 @@ Waterfall needs more stable requirements. Spiral adds formal risk work without a
 
 ## Rockwood questionnaire
 
-Provisional pilot answers; experience and product size are assumptions. Scores: 1 = weak fit, 2 = neutral, 3 = strong fit. Printed pages 23–33 provide the matrices; Appendix A provides the tally sheet.
+Provisional release answers; experience and product size are assumptions. Scores: 1 = weak fit, 2 = neutral, 3 = strong fit. Printed pages 23–33 provide the matrices; Appendix A provides the tally sheet.
 
 | Question | Answer | RUP | MSS | TSP | XP | Scrum |
 | --- | --- | --- | --- | --- | --- | --- |
 | Team size | a: under 10 | 1 | 1 | 3 | 3 | 3 |
 | Developers | a: under 40 | 2 | 2 | 2 | 2 | 2 |
-| Product size | a: small pilot | 1 | 1 | 1 | 3 | 3 |
+| Product size | a: small release | 1 | 1 | 1 | 3 | 3 |
 | Experienced members | a: under 10%, unverified | 1 | 1 | 3 | 1 | 1 |
 | Planning preference | b: enough before coding | 2 | 2 | 1 | 2 | 2 |
 | Management | a: broad goals | 2 | 3 | 1 | 3 | 3 |
 | Shared processes | b: somewhat important | 2 | 2 | 2 | 2 | 2 |
 | Adoption confidence | b: reasonably mature | 2 | 2 | 2 | 2 | 2 |
-| Product type | d: non-critical pilot | 2 | 2 | 2 | 2 | 2 |
+| Product type | d: non-critical release | 2 | 2 | 2 | 2 | 2 |
 | Requirements | a: changing | 2 | 2 | 2 | 3 | 3 |
 | Traceability | b: somewhat important | 2 | 2 | 2 | 1 | 1 |
 | **Total** | | **19** | **20** | **21** | **24** | **24** |

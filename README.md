@@ -8,7 +8,7 @@ Students build study plans and track progress; lecturers assign marks; the acade
 | [3](lab3/task3.md) | 11 FRs, 4 NFRs, MoSCoW priorities, and constraints |
 | [4](lab4/task4.md) | 3 actors, 2 components, 10 use cases |
 | [5](lab5/task5.md) | Lifecycle, methodology, and Rockwood questionnaire |
-| [6](lab6/task6.md) | 10 classes with attributes, methods, relationships, and parameter directions |
+| [6](lab6/task6.md) | 8 classes with typed attributes, key methods, relationships, and parameter directions |
 | [7](lab7/task7.md) | 4 class instances and 8 method calls |
 | [8](lab8/task8.md) | 3 diagrams with 4 states each |
 | [9](lab9/task9.md) | Architecture map and 2 ADRs |
